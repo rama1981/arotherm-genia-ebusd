@@ -79,6 +79,7 @@ from .const import (
     Z1_STATUS_OPTIONS,
 )
 from .coordinator import SaunierGeniaCoordinator
+from .zone2 import make_zone2_description
 
 TEMP_DELTA_DEVICE_CLASS = getattr(SensorDeviceClass, "TEMPERATURE_DELTA", None)
 
@@ -2764,6 +2765,61 @@ SENSOR_DESCRIPTIONS: tuple[SaunierGeniaSensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
     ),
 )
+
+
+def _get_z2_actual_desired_filtered(
+    coord: SaunierGeniaCoordinator,
+) -> float | None:
+    """Return Z2ActualRoomTempDesired filtering the 5.0°C off/setback sentinel."""
+    val = coord.get_float(CIRCUIT_BASS3, "Z2ActualRoomTempDesired", "value")
+    if val is None:
+        return None
+    if val <= SENTINEL_HEATING_THRESHOLD:
+        op_mode = (coord.get_str(CIRCUIT_BASS3, "Z2OpMode", "value") or "").lower()
+        if op_mode != "day":
+            return None
+    return round(val, 2)
+
+
+def _get_z2_room_humidity(coord: SaunierGeniaCoordinator) -> float | None:
+    """Return Zone 2 relative room humidity (%) if within valid physical bounds (0 < RH <= 100)."""
+    val = coord.get_float(CIRCUIT_BASS3, "Z2RoomHumidity", "value")
+    if val is None or val <= 0.0 or val > 100.0:
+        return None
+    return round(val, 1)
+
+
+# Heating circuit 2 (multiMATIC VRC 700, 15.700.csv): derived from the circuit 1 sensors.
+# Disabled by default; auto-enabled once the controller reports a second circuit.
+_ZONE2_SENSOR_VALUE_FNS: dict[str, Any] = {
+    "z1_room_humidity": _get_z2_room_humidity,
+    "z1_actual_room_temp_desired": _get_z2_actual_desired_filtered,
+}
+_ZONE2_SENSOR_SOURCE_KEYS: tuple[str, ...] = (
+    "z1_room_temp",
+    "z1_room_humidity",
+    "z1_actual_room_temp_desired",
+    "hc1_flow_temp",
+    "hc1_actual_flow_temp_desired",
+    "z1_status",
+    "hc1_pump_status",
+    "hc1_circuit_type",
+    "hc1_heat_curve_adaptation",
+    "hc1_mixer_movement",
+)
+_SENSORS_BY_KEY = {d.key: d for d in SENSOR_DESCRIPTIONS}
+ZONE2_SENSOR_DESCRIPTIONS: tuple[SaunierGeniaSensorEntityDescription, ...] = tuple(
+    make_zone2_description(
+        _SENSORS_BY_KEY[source_key],
+        **(
+            {"value_fn": _ZONE2_SENSOR_VALUE_FNS[source_key]}
+            if source_key in _ZONE2_SENSOR_VALUE_FNS
+            else {}
+        ),
+    )
+    for source_key in _ZONE2_SENSOR_SOURCE_KEYS
+)
+SENSOR_DESCRIPTIONS = SENSOR_DESCRIPTIONS + ZONE2_SENSOR_DESCRIPTIONS
 
 WEEKLY_SCHEDULE_SENSORS: tuple[tuple[str, str], ...] = (
     ("z1_weekly_schedule_summary", "Z1Timer"),

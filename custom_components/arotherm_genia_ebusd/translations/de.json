@@ -185,6 +185,21 @@
             }
           }
         }
+      },
+      "zone_2_climate": {
+        "name": "Klimazone 2",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "comfort": "Zeitgesteuert (Komfort)",
+              "manual": "Dauernd Manuell",
+              "eco": "Eco (Nachtabsenkung)",
+              "boost": "Schnell-Veto Übersteuerung",
+              "away": "Abwesend (Urlaub)",
+              "ventilation": "Stoßlüften (30 Min.)"
+            }
+          }
+        }
       }
     },
     "water_heater": {
@@ -307,6 +322,42 @@
       },
       "frost_override_time": {
         "name": "Frostschutz-Verzögerungszeit"
+      },
+      "hc2_heat_curve": {
+        "name": "Heizkurve Heizkreis 2"
+      },
+      "hc2_excess_temp": {
+        "name": "Überhöhung Vorlauftemperatur Heizkreis 2 (ExcessTemp)"
+      },
+      "hc2_min_flow_temp_desired": {
+        "name": "Minimale Vorlauf-Solltemperatur Heizen (Heizkreis 2)"
+      },
+      "hc2_max_flow_temp_desired": {
+        "name": "Maximale Vorlauf-Solltemperatur Heizen (Heizkreis 2)"
+      },
+      "hc2_summer_temp_limit": {
+        "name": "Sommerabschaltung Außentemperaturgrenze (Sommerbetrieb) (Heizkreis 2)"
+      },
+      "z2_night_temp": {
+        "name": "Absenk-Raumtemperatur Zone 2 (Nacht)"
+      },
+      "z2_manual_temp": {
+        "name": "Manuelle Solltemperatur Zone 2"
+      },
+      "z2_quick_veto_temp": {
+        "name": "Schnell-Veto Solltemperatur Zone 2"
+      },
+      "z2_quick_veto_duration": {
+        "name": "Schnell-Veto Dauer Zone 2"
+      },
+      "z2_cooling_temp_time_controlled": {
+        "name": "Zeitgesteuerte Kühl-Solltemperatur Zone 2 (Absenkung)"
+      },
+      "z2_cooling_temp_manual": {
+        "name": "Manuelle Kühl-Solltemperatur Zone 2"
+      },
+      "hc2_dew_point_offset": {
+        "name": "Heizkreis 2 Taupunkt-Offset"
       }
     },
     "select": {
@@ -372,6 +423,39 @@
           "normal": "Normal",
           "balance": "Balance"
         }
+      },
+      "z2_op_mode": {
+        "name": "Heizbetriebsart Zone 2",
+        "state": {
+          "off": "Aus",
+          "auto": "Zeitgesteuert (Auto)",
+          "day": "Dauernd Manuell (Tag)",
+          "night": "Nachtabsenkung (Nacht)"
+        }
+      },
+      "z2_op_mode_cooling": {
+        "name": "Kühlbetriebsart Zone 2",
+        "state": {
+          "off": "Aus",
+          "auto": "Zeitgesteuert (Auto)",
+          "day": "Dauernd Manuell (Tag)",
+          "night": "Absenkung (Nacht / Eco)"
+        }
+      },
+      "hc2_auto_off_mode": {
+        "name": "Nachtabsenkungsmodus Heizkreis 2",
+        "state": {
+          "eco": "Eco (Abschaltung)",
+          "night": "Normal (Nachtabsenkung)"
+        }
+      },
+      "hc2_room_temp_switch_on": {
+        "name": "Raumaufschaltung Heizkreis 2",
+        "state": {
+          "off": "Inaktiv (Reine Heizkurve)",
+          "modulating": "Aktiv (Modulierend)",
+          "thermostat": "Erweitert (Thermostat-Abschaltung)"
+        }
       }
     },
     "switch": {
@@ -401,6 +485,9 @@
       },
       "hc1_cooling_enabled": {
         "name": "Heizkreis 1 Kühlung aktiviert"
+      },
+      "hc2_cooling_enabled": {
+        "name": "Heizkreis 2 Kühlung aktiviert"
       }
     },
     "datetime": {
@@ -493,6 +580,15 @@
       },
       "solar_pump": {
         "name": "Solarpumpe"
+      },
+      "z2_heating_demand": {
+        "name": "Wärmeanforderung Zone 2"
+      },
+      "z2_time_slot_active": {
+        "name": "Zone 2 Heizzeitfenster aktiv"
+      },
+      "z2_cooling_time_slot_active": {
+        "name": "Zone 2 Kühlzeitfenster aktiv"
       }
     },
     "sensor": {
@@ -1131,6 +1227,52 @@
       },
       "backup_heater_power": {
         "name": "Heizstab Leistung"
+      },
+      "z2_room_temp": {
+        "name": "Raumtemperatur Zone 2"
+      },
+      "z2_room_humidity": {
+        "name": "Raumluftfeuchtigkeit Zone 2"
+      },
+      "z2_actual_room_temp_desired": {
+        "name": "Effektive Raum-Solltemperatur Zone 2"
+      },
+      "hc2_flow_temp": {
+        "name": "Vorlauftemperatur Heizkreis 2"
+      },
+      "hc2_actual_flow_temp_desired": {
+        "name": "Berechnete Vorlauf-Solltemperatur Heizkreis 2"
+      },
+      "z2_status": {
+        "name": "Status Heizkreis Zone 2",
+        "state": {
+          "auto": "Automatisch (Zeitplan)",
+          "ventilation": "Lüften",
+          "veto": "Manuelle Übersteuerung (Schnell-Veto)",
+          "holidayaway": "Abwesend (Urlaub)",
+          "load": "Ladung",
+          "off": "Aus"
+        }
+      },
+      "hc2_pump_status": {
+        "name": "Pumpenstatus Heizkreis 2"
+      },
+      "hc2_circuit_type": {
+        "name": "Heizkreis 2 Typ",
+        "state": {
+          "inactive": "Inaktiv",
+          "mixer": "Mischerkreis",
+          "fixed": "Festwert",
+          "hwc": "Warmwasser",
+          "returnincr": "Rücklaufanhebung",
+          "pool": "Schwimmbad"
+        }
+      },
+      "hc2_heat_curve_adaptation": {
+        "name": "Heizkurven-Adaption (Heizkreis 2)"
+      },
+      "hc2_mixer_movement": {
+        "name": "Mischerbewegung Heizkreis 2"
       }
     },
     "button": {

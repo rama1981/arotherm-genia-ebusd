@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 from .const import CIRCUIT_BASS3, DEVICE_CLIMATE_CONTROLLER, DOMAIN
 from .coordinator import SaunierGeniaCoordinator
 from .entity import SaunierGeniaEntity
+from .zone2 import make_zone2_description
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -78,6 +79,15 @@ STANDARD_SWITCH_DESCRIPTIONS: tuple[SaunierGeniaSwitchEntityDescription, ...] = 
         entity_registry_enabled_default=False,
     ),
 )
+
+
+# Heating circuit 2 (multiMATIC VRC 700, 15.700.csv): derived from the circuit 1 switch.
+# Disabled by default; auto-enabled once the controller reports a second circuit.
+_STANDARD_SWITCHES_BY_KEY = {d.key: d for d in STANDARD_SWITCH_DESCRIPTIONS}
+ZONE2_SWITCH_DESCRIPTIONS: tuple[SaunierGeniaSwitchEntityDescription, ...] = (
+    make_zone2_description(_STANDARD_SWITCHES_BY_KEY["hc1_cooling_enabled"]),
+)
+STANDARD_SWITCH_DESCRIPTIONS = STANDARD_SWITCH_DESCRIPTIONS + ZONE2_SWITCH_DESCRIPTIONS
 
 
 async def async_setup_entry(

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Vaillant multiMATIC VRC 700 (`15.700.csv`):** New controller circuit `700` (scan `ID=70000`), implemented like the other controller variants: exact scan-ID detection, bidirectional aliasing with all other controller circuits, read/write routing to `ebusd/700/...`, manufacturer detection over eBUSd TCP, device model `multiMATIC VRC 700 (700)`, CSV installer entry and documentation. `15.700.csv` is a superset of `15.bass3.csv` (schema test enforces this).
+- **Heating circuit 2 (`Z2*` / `Hc2*`) for the VRC 700:**
+  - Zone 2 climate (off / heat / cool; comfort, manual, eco and quick-veto presets) implemented natively on the controller registers (`Z2OpMode`, `Z2OpModeCooling`, `Z2SFMode`, `Z2QuickVeto*`, `Z2ManualTemp`, `Z2NightTemp`, `Z2Cooling*`); the controller itself ends a quick veto.
+  - 10 sensors, 12 numbers, 4 selects, 1 switch and 3 binary sensors derived from the circuit 1 entities (`zone2.py`), translated in all 6 locales.
+  - All Zone 2 entities are disabled by default, generate no bus traffic while disabled and are enabled automatically once `Hc2CircuitType` reports a configured circuit (or `Z2RoomTemp` answers with a plausible value); user-disabled entities are never overridden.
+- Tests for VRC 700 detection, routing, aliasing, Zone 2 descriptions/translations/CSV coverage, auto-enable and the Zone 2 climate (`tests/test_zone2.py`).
+
+### Known limitations
+- Weekly timers (`b5 55`) of heating circuit 2 are not defined: the timer selector for zone 2 is not verified. Holiday and intensive ventilation remain system-wide on Zone 1, and the HA-side quick-veto timer emulation of Zone 1 (pre-veto restore, boost deltas) is not duplicated for Zone 2.
+
 ## [1.4.1] - 2026-12-04
 
 > [!IMPORTANT]

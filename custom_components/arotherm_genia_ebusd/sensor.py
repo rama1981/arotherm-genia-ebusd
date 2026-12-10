@@ -90,6 +90,8 @@ class SaunierGeniaSensor(SaunierGeniaEntity, SensorEntity):
             subs.append((description.fallback_circuit, description.fallback_message))
         if description.key == "z1_actual_room_temp_desired":
             subs.append((CIRCUIT_BASS3, "Z1OpMode"))
+        elif description.key == "z2_actual_room_temp_desired":
+            subs.append((CIRCUIT_BASS3, "Z2OpMode"))
         elif description.key == "holiday_duration_remaining":
             subs.extend(
                 [

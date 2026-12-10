@@ -66,6 +66,7 @@ Copy the CSV files into your `ebusd` configuration directory preserving this exa
     ├── 15.ctls3.csv           <-- Climate controller (MiPro Sense wired SRC 720/3)
     ├── 15.ctlv2.csv           <-- Climate controller (sensoCOMFORT wired VRC 720/2)
     ├── 15.ctlv3.csv           <-- Climate controller (sensoCOMFORT wired VRC 720/3)
+    ├── 15.700.csv             <-- Climate controller (multiMATIC VRC 700, incl. heating circuit 2)
     ├── 52.vr_70.csv           <-- Optional VR 70 / RED-3 mixer & solar expansion module
     ├── 76.vwzio.csv           <-- Hydraulic module / tower (HW=5103 & generic fallback)
     ├── 76.vwzio.HW0504.csv    <-- Hydraulic module / tower (HW=0504 matching priority)

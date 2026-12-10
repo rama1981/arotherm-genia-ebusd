@@ -19,6 +19,7 @@ from .const import (
 )
 from .coordinator import SaunierGeniaCoordinator
 from .entity import SaunierGeniaEntity
+from .zone2 import make_zone2_description
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -110,6 +111,21 @@ SELECT_DESCRIPTIONS: tuple[SaunierGeniaSelectEntityDescription, ...] = (
         entity_category=EntityCategory.CONFIG,
     ),
 )
+
+
+# Heating circuit 2 (multiMATIC VRC 700, 15.700.csv): derived from the circuit 1 selects.
+# Disabled by default; auto-enabled once the controller reports a second circuit.
+_ZONE2_SELECT_SOURCE_KEYS: tuple[str, ...] = (
+    "z1_op_mode",
+    "z1_op_mode_cooling",
+    "hc1_auto_off_mode",
+    "hc1_room_temp_switch_on",
+)
+_SELECTS_BY_KEY = {d.key: d for d in SELECT_DESCRIPTIONS}
+ZONE2_SELECT_DESCRIPTIONS: tuple[SaunierGeniaSelectEntityDescription, ...] = tuple(
+    make_zone2_description(_SELECTS_BY_KEY[key]) for key in _ZONE2_SELECT_SOURCE_KEYS
+)
+SELECT_DESCRIPTIONS = SELECT_DESCRIPTIONS + ZONE2_SELECT_DESCRIPTIONS
 
 
 async def async_setup_entry(

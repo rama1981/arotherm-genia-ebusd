@@ -32,6 +32,7 @@ from .const import (
     DEFAULT_COMFORT_TEMP,
     DEFAULT_COOLING_TEMP,
     DEFAULT_HOLIDAY_TEMP,
+    DEFAULT_QUICK_VETO_DURATION,
     DEVICE_CLIMATE_CONTROLLER,
     DOMAIN,
     PRESET_AWAY,
@@ -64,7 +65,11 @@ async def async_setup_entry(
     # Entity Factory: Instantiate the unified Zone 1 Climate thermostat entity.
     # Implements the bi-directional state machine combining heating and cooling circuits,
     # automatic cooling calendar lock bypass (Lock 1 & 2), and sentinel setpoint filtering.
-    async_add_entities([SaunierGeniaZone1Climate(coordinator)])
+    # Zone 2 (multiMATIC VRC 700, 15.700.csv): disabled by default, auto-enabled once the
+    # controller reports a second heating circuit.
+    async_add_entities(
+        [SaunierGeniaZone1Climate(coordinator), SaunierGeniaZone2Climate(coordinator)]
+    )
 
 
 class SaunierGeniaZone1Climate(SaunierGeniaEntity, ClimateEntity, RestoreEntity):
@@ -1078,3 +1083,300 @@ if not hasattr(ClimateEntity, "native_current_temperature"):
         lambda self: self.native_target_temperature
     )
     SaunierGeniaZone1Climate._attr_temperature_unit = UnitOfTemperature.CELSIUS  # type: ignore[attr-defined]
+
+
+class SaunierGeniaZone2Climate(SaunierGeniaEntity, ClimateEntity):
+    """Climate entity for heating circuit 2 of a multiMATIC VRC 700 (15.700.csv).
+
+    Everything is implemented natively on the controller registers (``Z2OpMode``,
+    ``Z2OpModeCooling``, ``Z2SFMode``, ``Z2QuickVeto*``, ``Z2ManualTemp``, ...), so the
+    controller itself ends a quick veto. Zone 1 additionally emulates veto timers and
+    pre-veto restore in Home Assistant; that machinery is intentionally not duplicated.
+    Holiday and ventilation are system-wide on the controller and stay on Zone 1.
+
+    Presets: comfort = scheduled (auto), manual = continuous day setpoint, eco = night
+    setback, boost = quick veto.
+    """
+
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_target_temperature_step = 0.5
+    _attr_min_temp = 5.0
+    _attr_max_temp = 30.0
+    _attr_entity_registry_enabled_default = False
+    _gate_availability_on_ebus = True
+    _attr_supported_features = (
+        ClimateEntityFeature.TARGET_TEMPERATURE
+        | ClimateEntityFeature.PRESET_MODE
+        | ClimateEntityFeature.TURN_ON
+        | ClimateEntityFeature.TURN_OFF
+    )
+    _enable_turn_on_off_backwards_compatibility = False
+
+    def __init__(self, coordinator: SaunierGeniaCoordinator) -> None:
+        """Initialize the Zone 2 climate entity."""
+        self._attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT, HVACMode.COOL]
+        self._attr_preset_modes = [
+            PRESET_COMFORT,
+            PRESET_MANUAL,
+            PRESET_ECO,
+            PRESET_BOOST,
+        ]
+        subscriptions = [
+            (CIRCUIT_BASS3, message)
+            for message in (
+                "Z2RoomTemp",
+                "Z2RoomHumidity",
+                "Z2ActualRoomTempDesired",
+                "Z2OpMode",
+                "Z2OpModeCooling",
+                "Z2SFMode",
+                "Z2HeatingState",
+                "Z2ManualTemp",
+                "Z2NightTemp",
+                "Z2QuickVetoTemp",
+                "Z2QuickVetoDuration",
+                "Z2QuickVetoEndTime",
+                "Z2QuickVetoEndDate",
+                "Z2CoolingTemp",
+                "Z2CoolingTempDesired",
+                "Z2CoolingManualTemp",
+                "CoolingReleaseStatus",
+            )
+        ]
+        super().__init__(
+            coordinator=coordinator,
+            device_key=DEVICE_CLIMATE_CONTROLLER,
+            translation_key="zone_2_climate",
+            subscriptions=subscriptions,
+            unique_id_suffix="climate_zone_2",
+        )
+        self._write_lock: asyncio.Lock = asyncio.Lock()
+
+    # ------------------------------------------------------------------ helpers
+
+    def _str(self, message: str) -> str:
+        return (self.coordinator.get_str(CIRCUIT_BASS3, message, "value") or "").lower()
+
+    def _float(self, message: str) -> float | None:
+        return self.coordinator.get_float(CIRCUIT_BASS3, message, "value")
+
+    def _modes(self) -> tuple[str, str]:
+        """Return (Z2OpModeCooling, Z2OpMode) normalized to lowercase."""
+        return self._str("Z2OpModeCooling"), self._str("Z2OpMode")
+
+    def _cooling_released(self) -> bool:
+        return self._str("CoolingReleaseStatus") in ("on", "1", "true", "yes")
+
+    def _cooling_season(self) -> bool:
+        """Return True while the controller releases cooling and Z2 cooling is enabled."""
+        cool_mode, _ = self._modes()
+        return self._cooling_released() and cool_mode in COOLING_ACTIVE_MODES
+
+    def _veto_active(self) -> bool:
+        return self._str("Z2SFMode") == "veto"
+
+    async def _write(self, message: str, value: Any) -> None:
+        await self.coordinator.async_write_parameter(CIRCUIT_BASS3, message, value)
+
+    async def _cancel_veto(self) -> None:
+        if self._veto_active():
+            await self._write("Z2SFMode", "auto")
+
+    @staticmethod
+    def _valid_temp(value: float | None, low: float, high: float) -> float | None:
+        if value is None or not (low <= value <= high):
+            return None
+        return value
+
+    # --------------------------------------------------------------- read state
+
+    @property
+    def current_temperature(self) -> float | None:
+        """Return the Zone 2 room temperature."""
+        return self._valid_temp(self._float("Z2RoomTemp"), -20.0, 60.0)
+
+    @property
+    def current_humidity(self) -> float | None:
+        """Return the Zone 2 relative humidity if physically plausible."""
+        val = self._float("Z2RoomHumidity")
+        return val if val is not None and 0.0 < val <= 100.0 else None
+
+    @property
+    def hvac_mode(self) -> HVACMode | None:
+        """Return the current HVAC mode derived from heating/cooling operation modes."""
+        cool_mode, heat_mode = self._modes()
+        if not cool_mode and not heat_mode:
+            return None
+        if self._cooling_season():
+            return HVACMode.COOL
+        if heat_mode in HEATING_ACTIVE_MODES:
+            return HVACMode.HEAT
+        return HVACMode.OFF
+
+    @property
+    def hvac_action(self) -> HVACAction | None:
+        """Return the current HVAC action."""
+        mode = self.hvac_mode
+        if mode is None:
+            return None
+        if mode == HVACMode.OFF:
+            return HVACAction.OFF
+        if self._str("Z2HeatingState") in ("on", "1", "true", "yes"):
+            return HVACAction.COOLING if mode == HVACMode.COOL else HVACAction.HEATING
+        return HVACAction.IDLE
+
+    @property
+    def preset_mode(self) -> str | None:
+        """Return the active preset."""
+        if self.hvac_mode in (None, HVACMode.OFF):
+            return None
+        if self._veto_active():
+            return PRESET_BOOST
+        cool_mode, heat_mode = self._modes()
+        mode = cool_mode if self.hvac_mode == HVACMode.COOL else heat_mode
+        return {"auto": PRESET_COMFORT, "day": PRESET_MANUAL, "night": PRESET_ECO}.get(
+            mode
+        )
+
+    @property
+    def target_temperature(self) -> float | None:
+        """Return the effective setpoint of the active mode."""
+        mode = self.hvac_mode
+        if mode in (None, HVACMode.OFF):
+            return None
+        cool_mode, heat_mode = self._modes()
+        if mode == HVACMode.COOL:
+            if self._veto_active():
+                return self._valid_temp(self._float("Z2QuickVetoTemp"), 5.0, 40.0)
+            if cool_mode == "day":
+                return self._valid_temp(self._float("Z2CoolingManualTemp"), 5.0, 40.0)
+            if cool_mode == "night":
+                return self._valid_temp(self._float("Z2CoolingTemp"), 5.0, 40.0)
+            return self._valid_temp(
+                self._float("Z2CoolingTempDesired"), 5.0, SENTINEL_COOLING_THRESHOLD
+            )
+        if self._veto_active():
+            return self._valid_temp(self._float("Z2QuickVetoTemp"), 5.0, 40.0)
+        if heat_mode == "day":
+            return self._valid_temp(self._float("Z2ManualTemp"), 5.0, 40.0)
+        if heat_mode == "night":
+            return self._valid_temp(self._float("Z2NightTemp"), 5.0, 40.0)
+        desired = self._float("Z2ActualRoomTempDesired")
+        if desired is None or desired <= SENTINEL_HEATING_THRESHOLD:
+            return None
+        return desired
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Expose the controller-managed quick veto end for automations."""
+        if not self._veto_active():
+            return {}
+        return {
+            "quick_veto_end_time": self.coordinator.get_str(
+                CIRCUIT_BASS3, "Z2QuickVetoEndTime", "value"
+            ),
+            "quick_veto_end_date": self.coordinator.get_str(
+                CIRCUIT_BASS3, "Z2QuickVetoEndDate", "value"
+            ),
+        }
+
+    # -------------------------------------------------------------- write state
+
+    async def _async_start_quick_veto(self, temperature: float) -> None:
+        """Start a controller-native quick veto on Zone 2."""
+        duration = self._valid_temp(self._float("Z2QuickVetoDuration"), 0.5, 24.0)
+        await self._write("Z2QuickVetoTemp", temperature)
+        await self._write(
+            "Z2QuickVetoDuration",
+            duration if duration is not None else DEFAULT_QUICK_VETO_DURATION,
+        )
+        await self._write("Z2SFMode", "veto")
+
+    async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
+        """Set the Zone 2 HVAC mode."""
+        async with self._write_lock:
+            cool_mode, heat_mode = self._modes()
+            if hvac_mode == HVACMode.OFF:
+                await self._cancel_veto()
+                await self._write("Z2OpMode", "off")
+                if cool_mode and cool_mode != "off":
+                    await self._write("Z2OpModeCooling", "off")
+            elif hvac_mode == HVACMode.HEAT:
+                await self._cancel_veto()
+                if heat_mode not in HEATING_ACTIVE_MODES:
+                    await self._write("Z2OpMode", "auto")
+            elif hvac_mode == HVACMode.COOL:
+                if not self._cooling_released():
+                    raise HomeAssistantError(
+                        "Cooling is not released by the controller (calendar lock or outdoor temperature)"
+                    )
+                await self._cancel_veto()
+                if cool_mode not in COOLING_ACTIVE_MODES:
+                    await self._write("Z2OpModeCooling", "auto")
+            else:
+                raise HomeAssistantError(f"Unsupported HVAC mode: {hvac_mode}")
+        self.async_write_ha_state()
+
+    async def async_set_preset_mode(self, preset_mode: str) -> None:
+        """Set the Zone 2 preset (comfort/manual/eco/boost)."""
+        mode = self.hvac_mode
+        if mode in (None, HVACMode.OFF):
+            raise HomeAssistantError("Turn Zone 2 on before selecting a preset")
+        mode_register = "Z2OpModeCooling" if mode == HVACMode.COOL else "Z2OpMode"
+        async with self._write_lock:
+            if preset_mode == PRESET_BOOST:
+                current = self.target_temperature
+                temp = self._valid_temp(self._float("Z2QuickVetoTemp"), 5.0, 40.0)
+                await self._async_start_quick_veto(
+                    temp if temp is not None else (current or DEFAULT_COMFORT_TEMP)
+                )
+            elif preset_mode in (PRESET_COMFORT, PRESET_MANUAL, PRESET_ECO):
+                await self._cancel_veto()
+                await self._write(
+                    mode_register,
+                    {
+                        PRESET_COMFORT: "auto",
+                        PRESET_MANUAL: "day",
+                        PRESET_ECO: "night",
+                    }[preset_mode],
+                )
+            else:
+                raise HomeAssistantError(f"Unsupported preset for Zone 2: {preset_mode}")
+        self.async_write_ha_state()
+
+    async def async_set_temperature(self, **kwargs: Any) -> None:
+        """Set the Zone 2 target temperature for the active mode."""
+        temperature = kwargs.get(ATTR_TEMPERATURE)
+        if temperature is None:
+            return
+        temperature = float(temperature)
+        mode = self.hvac_mode
+        if mode in (None, HVACMode.OFF):
+            raise HomeAssistantError("Turn Zone 2 on before changing the setpoint")
+        cool_mode, heat_mode = self._modes()
+        async with self._write_lock:
+            if self._veto_active():
+                await self._write("Z2QuickVetoTemp", temperature)
+            elif mode == HVACMode.COOL:
+                if cool_mode == "night":
+                    await self._write("Z2CoolingTemp", temperature)
+                else:
+                    await self._write("Z2CoolingManualTemp", temperature)
+                    if cool_mode != "day":
+                        await self._write("Z2OpModeCooling", "day")
+            elif heat_mode == "day":
+                await self._write("Z2ManualTemp", temperature)
+            elif heat_mode == "night":
+                await self._write("Z2NightTemp", temperature)
+            else:
+                # Scheduled operation: a setpoint change is a controller quick veto.
+                await self._async_start_quick_veto(temperature)
+        self.async_write_ha_state()
+
+    async def async_turn_on(self) -> None:
+        """Turn Zone 2 on in heating mode."""
+        await self.async_set_hvac_mode(HVACMode.HEAT)
+
+    async def async_turn_off(self) -> None:
+        """Turn Zone 2 off."""
+        await self.async_set_hvac_mode(HVACMode.OFF)

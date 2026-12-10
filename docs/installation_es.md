@@ -66,6 +66,7 @@ Copia los archivos CSV en el directorio de configuración de `ebusd` respetando 
     ├── 15.ctls3.csv           <-- Regulador climático (MiPro Sense cableado SRC 720/3)
     ├── 15.ctlv2.csv           <-- Regulador climático (sensoCOMFORT cableado VRC 720/2)
     ├── 15.ctlv3.csv           <-- Regulador climático (sensoCOMFORT cableado VRC 720/3)
+    ├── 15.700.csv             <-- Regulador climático (multiMATIC VRC 700, incl. circuito de calefacción 2)
     ├── 52.vr_70.csv           <-- Módulo opcional mezclador / expansión solar VR 70 / RED-3
     ├── 76.vwzio.csv           <-- Módulo hidráulico / torre (HW=5103 y respaldo genérico)
     ├── 76.vwzio.HW0504.csv    <-- Módulo hidráulico / torre (prioridad para HW=0504)

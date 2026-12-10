@@ -29,7 +29,7 @@ La instalación de referencia del desarrollador es un regulador `15.bass3` con u
 
 | Rol del Componente | Modelos Vaillant | Modelos Saunier Duval | Dirección eBUS |
 | :--- | :--- | :--- | :---: |
-| **Regulador Climático (Obligatorio)** | `sensoCOMFORT VRC 720` (`720/2`, `720/3`) | `MiPro Sense SRC 720` (`720/2`, `720/3`) | `15` (`BASS3` / `BASS2` / `BASV3` / `BASV2` / `CTLV3` / `CTLV2` / `CTLS3` / `CTLS2`) |
+| **Regulador Climático (Obligatorio)** | `sensoCOMFORT VRC 720` (`720/2`, `720/3`), `multiMATIC VRC 700` | `MiPro Sense SRC 720` (`720/2`, `720/3`) | `15` (`BASS3` / `BASS2` / `BASV3` / `BASV2` / `CTLV3` / `CTLV2` / `CTLS3` / `CTLS2` / `700`) |
 | **Módulo Mezclador / Expansión Solar (Opcional)** | `VR 70` *(autodetectado vía eBUSd TCP o activable en Configuración/Reconfigurar)* | `RED-3` *(autodetectado vía eBUSd TCP o activable en Configuración/Reconfigurar)* | `52` (`VR_70`) |
 | **Termostato Ambiente Inalámbrico / Receptor RF (Opcional)** | `sensoCOMFORT RF VRC 720f` (`NETX3` / `NETX2`) | `MiPro Sense RF SRC 720f` (`NETX3` / `NETX2`) | `04` / `f6` |
 | **Pasarela Cloud Oficial (Opcional)** | `myVAILLANT connect VR 940f` / `sensoNET VR 921` | `MiGo Link SR 940f` | Maestro `f1` |

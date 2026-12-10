@@ -33,6 +33,7 @@ from .const import (
     CALC_LIVE_COP,
     CALC_SYSTEM_TOTAL_ENERGY,
     CALC_THERMAL_POWER,
+    CIRCUIT_700,
     CIRCUIT_BASS2,
     CIRCUIT_BASS3,
     CIRCUIT_BASV2,
@@ -63,6 +64,7 @@ from .const import (
     CONF_MANUFACTURER,
     CONF_MQTT_PREFIX,
     CONF_OUTDOOR_MODEL,
+    CONTROLLER_700_SCAN_IDS,
     CONTROLLER_CIRCUITS,
     CSV_INSTALL_ONE_LINER,
     CSV_REPAIR_ISSUES,
@@ -168,6 +170,12 @@ from .thermodynamics import (
     calculate_period_cop,
     calculate_system_total_energy,
     calculate_thermal_power,
+)
+from .zone2 import (
+    ZONE2_INACTIVE_CIRCUIT_TYPES,
+    ZONE2_PROBE_MESSAGES,
+    ZONE2_UNIQUE_ID_MARKERS,
+    is_zone2_message,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -380,6 +388,8 @@ class SaunierGeniaCoordinator:
         self._optional_live_poll_unsub: CALLBACK_TYPE | None = None
         self._optional_live_poll_task: asyncio.Task[None] | None = None
         self._auto_enabled_solar_messages: set[str] = set()
+        self._zone2_auto_enabled: bool = False
+        self._zone2_probe_requested: bool = False
         self._ebusd_tcp_poll_unsub: CALLBACK_TYPE | None = None
         self._tcp_autodiscover_task: asyncio.Task[None] | None = None
         self._seed_check_task: asyncio.Task[None] | None = None
@@ -551,7 +561,7 @@ class SaunierGeniaCoordinator:
 
     @property
     def active_controller_circuit(self) -> str:
-        """Return active eBUS circuit name for the system controller ('bass3', 'basv3', 'ctlv2', 'ctlv3')."""
+        """Return active eBUS circuit name for the system controller ('bass3', 'basv3', 'ctlv2', 'ctlv3', '700')."""
         return self._active_controller_circuit
 
     @property
@@ -1711,7 +1721,7 @@ class SaunierGeniaCoordinator:
                             alt_circuit, canonical_alias
                         )
 
-        # Dynamic aliasing for climate controller circuits (bass3 <-> basv3 <-> ctlv2 <-> ctlv3)
+        # Dynamic aliasing for climate controller circuits (bass3 <-> basv3 <-> ctlv2 <-> ctlv3 <-> 700)
         if circuit_key in CONTROLLER_CIRCUITS:
             self._active_controller_circuit = circuit_key
             if (
@@ -1740,6 +1750,10 @@ class SaunierGeniaCoordinator:
                         self._async_notify_message_listeners(
                             alt_circuit, canonical_alias
                         )
+            if circuit_key == CIRCUIT_700:
+                self._async_schedule_zone2_probe()
+            if is_zone2_message(message_name) and not self._is_ebusd_err_msg(parsed):
+                self._async_maybe_auto_enable_zone2_entities(message_name)
 
         # Trigger thermodynamic calculations if relevant outdoor unit or hydraulic module telemetry changed
         canonical_msg_lower = canonical_alias.lower() if canonical_alias else msg_lower
@@ -3193,6 +3207,80 @@ class SaunierGeniaCoordinator:
                 not is_split_hmu
                 and reg_entry.disabled_by == er.RegistryEntryDisabler.INTEGRATION
             ):
+                ent_reg.async_update_entity(reg_entry.entity_id, disabled_by=None)
+
+    @callback
+    def _async_schedule_zone2_probe(self) -> None:
+        """Ask a VRC 700 once per session whether heating circuit 2 is configured.
+
+        Zone 2 entities are disabled by default and therefore not polled. The probe
+        reads two registers so that the answer can trigger the one-shot auto-enable.
+        """
+        if self._zone2_probe_requested or self._zone2_auto_enabled:
+            return
+        self._zone2_probe_requested = True
+        self._schedule_background_task(
+            self._async_probe_zone2(), name="arotherm_genia_zone2_probe"
+        )
+
+    async def _async_probe_zone2(self) -> None:
+        """Send the heating circuit 2 probe reads, spaced like the hydration queue."""
+        for message in ZONE2_PROBE_MESSAGES:
+            if self._unloaded:
+                return
+            await self.async_request_get(CIRCUIT_BASS3, message)
+            await asyncio.sleep(HYDRATION_STEP_DELAY_SECONDS)
+
+    @callback
+    def _async_maybe_auto_enable_zone2_entities(self, message_name: str) -> None:
+        """One-shot auto-enable of the disabled-by-default heating circuit 2 entities.
+
+        Triggered by a valid ``Hc2CircuitType`` (anything but "inactive") or a plausible
+        ``Z2RoomTemp``. Only promotes entities disabled by the integration, never
+        overrides user disables and never disables entities again.
+        """
+        if self._zone2_auto_enabled:
+            return
+        msg_lower = message_name.lower()
+        if msg_lower == "hc2circuittype":
+            circuit_type = self.get_str(CIRCUIT_BASS3, "Hc2CircuitType", "mctype")
+            if circuit_type is None:
+                return
+            if circuit_type.strip().lower() in ZONE2_INACTIVE_CIRCUIT_TYPES:
+                return
+        elif msg_lower == "z2roomtemp":
+            room_temp = self.get_float(CIRCUIT_BASS3, "Z2RoomTemp", "value")
+            if (
+                room_temp is None
+                or not math.isfinite(room_temp)
+                or not (-10.0 <= room_temp <= 50.0)
+            ):
+                return
+        else:
+            return
+
+        entry_id = getattr(self.entry, "entry_id", None)
+        if not isinstance(entry_id, str) or not entry_id:
+            return
+        from homeassistant.helpers import entity_registry as er
+
+        ent_reg = er.async_get(self.hass)
+        prefix = f"{entry_id}_"
+        for reg_entry in list(er.async_entries_for_config_entry(ent_reg, entry_id)):
+            unique_id = getattr(reg_entry, "unique_id", None)
+            if not isinstance(unique_id, str) or not unique_id.startswith(prefix):
+                continue
+            if not any(m in unique_id[len(prefix) :] for m in ZONE2_UNIQUE_ID_MARKERS):
+                continue
+            # Only latch once the registry actually knows the Zone 2 entities, so a
+            # message that arrives before platform setup is retried on the next one.
+            self._zone2_auto_enabled = True
+            if reg_entry.disabled_by == er.RegistryEntryDisabler.INTEGRATION:
+                _LOGGER.info(
+                    "Detected heating circuit 2 (%s); auto-enabling %s",
+                    msg_lower,
+                    reg_entry.entity_id,
+                )
                 ent_reg.async_update_entity(reg_entry.entity_id, disabled_by=None)
 
     @callback
@@ -6929,16 +7017,27 @@ class SaunierGeniaCoordinator:
                 ("BASS2", CIRCUIT_BASS2, "Saunier Duval MiPro Sense (BASS2)"),
                 ("BASS", CIRCUIT_BASS3, "Saunier Duval MiPro Sense (BASS3)"),
             )
-            for token, target_circuit, label in controller_matches:
-                if token in hint_upper:
-                    if self._active_controller_circuit != target_circuit:
-                        _LOGGER.info(
-                            "Detected %s on eBUS address 15; setting controller circuit to %s",
-                            label,
-                            target_circuit,
-                        )
-                        self._active_controller_circuit = target_circuit
-                    break
+            if detected_id.strip().upper() in CONTROLLER_700_SCAN_IDS:
+                # VRC 700 reports a purely numeric scan ID ("70000"), so it is matched
+                # exactly instead of by substring to avoid false positives in SW/HW hints.
+                if self._active_controller_circuit != CIRCUIT_700:
+                    _LOGGER.info(
+                        "Detected Vaillant multiMATIC VRC 700 on eBUS address 15; "
+                        "setting controller circuit to %s",
+                        CIRCUIT_700,
+                    )
+                    self._active_controller_circuit = CIRCUIT_700
+            else:
+                for token, target_circuit, label in controller_matches:
+                    if token in hint_upper:
+                        if self._active_controller_circuit != target_circuit:
+                            _LOGGER.info(
+                                "Detected %s on eBUS address 15; setting controller circuit to %s",
+                                label,
+                                target_circuit,
+                            )
+                            self._active_controller_circuit = target_circuit
+                        break
 
         # Detect active outdoor unit circuit from address 08 scan
         if addr_lower == "08":

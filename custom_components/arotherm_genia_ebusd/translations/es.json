@@ -185,6 +185,21 @@
             }
           }
         }
+      },
+      "zone_2_climate": {
+        "name": "Climatización Zona 2",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "comfort": "Programado (Confort)",
+              "manual": "Manual continuo",
+              "eco": "Eco (Reducción nocturna)",
+              "boost": "Anulación rápida (Quick Veto)",
+              "away": "Ausencia (Vacaciones)",
+              "ventilation": "Ventilación intensiva (30 min)"
+            }
+          }
+        }
       }
     },
     "water_heater": {
@@ -307,6 +322,42 @@
       },
       "frost_override_time": {
         "name": "Retardo de protección antihielo"
+      },
+      "hc2_heat_curve": {
+        "name": "Curva de calefacción Circuito 2"
+      },
+      "hc2_excess_temp": {
+        "name": "Sobretemperatura de impulsión Circuito 2 (ExcessTemp)"
+      },
+      "hc2_min_flow_temp_desired": {
+        "name": "Temperatura mínima de impulsión calefacción (Circuito 2)"
+      },
+      "hc2_max_flow_temp_desired": {
+        "name": "Temperatura máxima de impulsión calefacción (Circuito 2)"
+      },
+      "hc2_summer_temp_limit": {
+        "name": "Límite de desconexión verano (Temp. exterior) (Circuito 2)"
+      },
+      "z2_night_temp": {
+        "name": "Consigna reducción nocturna Zona 2 (Noche)"
+      },
+      "z2_manual_temp": {
+        "name": "Consigna manual calefacción Zona 2"
+      },
+      "z2_quick_veto_temp": {
+        "name": "Consigna temporal Quick Veto Zona 2"
+      },
+      "z2_quick_veto_duration": {
+        "name": "Duración temporal Quick Veto Zona 2"
+      },
+      "z2_cooling_temp_time_controlled": {
+        "name": "Consigna refrigeración tiempo-controlada (Reducción) (Circuito 2)"
+      },
+      "z2_cooling_temp_manual": {
+        "name": "Consigna refrigeración manual Zona 2"
+      },
+      "hc2_dew_point_offset": {
+        "name": "Offset del punto de rocío (Circuito 2)"
       }
     },
     "select": {
@@ -372,6 +423,39 @@
           "normal": "Normal",
           "balance": "Equilibrado"
         }
+      },
+      "z2_op_mode": {
+        "name": "Modo de operación Calefacción Zona 2",
+        "state": {
+          "off": "Apagado",
+          "auto": "Programación horaria (Auto)",
+          "day": "Manual continuo (Día)",
+          "night": "Reducción nocturna (Noche)"
+        }
+      },
+      "z2_op_mode_cooling": {
+        "name": "Modo de operación Refrigeración Zona 2",
+        "state": {
+          "off": "Apagado",
+          "auto": "Programación horaria (Auto)",
+          "day": "Manual continuo (Día)",
+          "night": "Reducido (Noche / Eco)"
+        }
+      },
+      "hc2_auto_off_mode": {
+        "name": "Modo de reducción nocturna Circuito 2",
+        "state": {
+          "eco": "Eco (Desconexión)",
+          "night": "Normal (Reducción nocturna)"
+        }
+      },
+      "hc2_room_temp_switch_on": {
+        "name": "Control por temperatura ambiente Circuito 2",
+        "state": {
+          "off": "Inactivo (Solo curva climática)",
+          "modulating": "Activo (Modulación)",
+          "thermostat": "Ampliado (Termostato con corte)"
+        }
       }
     },
     "switch": {
@@ -401,6 +485,9 @@
       },
       "hc1_cooling_enabled": {
         "name": "Refrigeración habilitada (Circuito 1)"
+      },
+      "hc2_cooling_enabled": {
+        "name": "Refrigeración habilitada (Circuito 2)"
       }
     },
     "datetime": {
@@ -493,6 +580,15 @@
       },
       "solar_pump": {
         "name": "Bomba Solar"
+      },
+      "z2_heating_demand": {
+        "name": "Demanda de calor Zona 2"
+      },
+      "z2_time_slot_active": {
+        "name": "Franja horaria de calefacción Zona 2 activa"
+      },
+      "z2_cooling_time_slot_active": {
+        "name": "Franja horaria de refrigeración Zona 2 activa"
       }
     },
     "sensor": {
@@ -1131,6 +1227,52 @@
       },
       "backup_heater_power": {
         "name": "Potencia resistencia de apoyo"
+      },
+      "z2_room_temp": {
+        "name": "Temperatura ambiente Zona 2"
+      },
+      "z2_room_humidity": {
+        "name": "Humedad ambiente Zona 2"
+      },
+      "z2_actual_room_temp_desired": {
+        "name": "Consigna efectiva actual Zona 2"
+      },
+      "hc2_flow_temp": {
+        "name": "Temperatura de impulsión Circuito 2"
+      },
+      "hc2_actual_flow_temp_desired": {
+        "name": "Consigna de impulsión calculada Circuito 2"
+      },
+      "z2_status": {
+        "name": "Estado del circuito Zona 2",
+        "state": {
+          "auto": "Automático (Programado)",
+          "ventilation": "Ventilación",
+          "veto": "Anulación manual (Quick Veto)",
+          "holidayaway": "Vacaciones",
+          "load": "En carga",
+          "off": "Apagado"
+        }
+      },
+      "hc2_pump_status": {
+        "name": "Estado bomba Circuito 2"
+      },
+      "hc2_circuit_type": {
+        "name": "Tipo de circuito de calefacción 2",
+        "state": {
+          "inactive": "Inactivo",
+          "mixer": "Mezclador",
+          "fixed": "Consigna fija",
+          "hwc": "ACS",
+          "returnincr": "Elevación de retorno",
+          "pool": "Piscina"
+        }
+      },
+      "hc2_heat_curve_adaptation": {
+        "name": "Adaptación de curva de calefacción (Circuito 2)"
+      },
+      "hc2_mixer_movement": {
+        "name": "Movimiento mezcladora circuito 2"
       }
     },
     "button": {

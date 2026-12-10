@@ -37,6 +37,7 @@ from .const import (
 )
 from .coordinator import SaunierGeniaCoordinator
 from .entity import SaunierGeniaEntity
+from .zone2 import make_zone2_description
 from .sensor_descriptions import (
     _get_controller_error,
     _get_outdoor_error,
@@ -566,6 +567,44 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[SaunierGeniaBinarySensorEntityDescription, ...
         is_on_fn=_check_solar_pump,
     ),
 )
+
+
+def _check_z2_heating_demand(coord: SaunierGeniaCoordinator) -> bool | None:
+    status = coord.get_str(CIRCUIT_BASS3, "Z2HeatingState", "value")
+    if status is None:
+        return None
+    return status.lower() in ("on", "1", "true")
+
+
+def _check_z2_time_slot_active(coord: SaunierGeniaCoordinator) -> bool | None:
+    val = coord.get_str(CIRCUIT_BASS3, "Z2TimeSlotActive", "value")
+    if val is None:
+        return None
+    return val.lower() in ("yes", "1", "on", "true")
+
+
+def _check_z2_cooling_time_slot_active(coord: SaunierGeniaCoordinator) -> bool | None:
+    val = coord.get_str(CIRCUIT_BASS3, "Z2CoolingTimeSlotActive", "value")
+    if val is None:
+        return None
+    return val.lower() in ("yes", "1", "on", "true")
+
+
+# Heating circuit 2 (multiMATIC VRC 700, 15.700.csv): derived from the circuit 1 binary
+# sensors. Disabled by default; auto-enabled once the controller reports a second circuit.
+_ZONE2_BINARY_SENSOR_SOURCES: dict[str, Any] = {
+    "z1_heating_demand": _check_z2_heating_demand,
+    "z1_time_slot_active": _check_z2_time_slot_active,
+    "z1_cooling_time_slot_active": _check_z2_cooling_time_slot_active,
+}
+_BINARY_SENSORS_BY_KEY = {d.key: d for d in BINARY_SENSOR_DESCRIPTIONS}
+ZONE2_BINARY_SENSOR_DESCRIPTIONS: tuple[
+    SaunierGeniaBinarySensorEntityDescription, ...
+] = tuple(
+    make_zone2_description(_BINARY_SENSORS_BY_KEY[key], is_on_fn=is_on_fn)
+    for key, is_on_fn in _ZONE2_BINARY_SENSOR_SOURCES.items()
+)
+BINARY_SENSOR_DESCRIPTIONS = BINARY_SENSOR_DESCRIPTIONS + ZONE2_BINARY_SENSOR_DESCRIPTIONS
 
 
 async def async_setup_entry(

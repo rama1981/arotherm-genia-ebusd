@@ -31,6 +31,7 @@ from .const import (
 )
 from .coordinator import SaunierGeniaCoordinator
 from .entity import SaunierGeniaEntity
+from .zone2 import make_zone2_description
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -422,6 +423,29 @@ NUMBER_DESCRIPTIONS: tuple[SaunierGeniaNumberEntityDescription, ...] = (
         is_integer=True,
     ),
 )
+
+
+# Heating circuit 2 (multiMATIC VRC 700, 15.700.csv): derived from the circuit 1 numbers.
+# Disabled by default; auto-enabled once the controller reports a second circuit.
+_ZONE2_NUMBER_SOURCE_KEYS: tuple[str, ...] = (
+    "hc1_heat_curve",
+    "hc1_excess_temp",
+    "hc1_min_flow_temp_desired",
+    "hc1_max_flow_temp_desired",
+    "hc1_summer_temp_limit",
+    "z1_night_temp",
+    "z1_manual_temp",
+    "z1_quick_veto_temp",
+    "z1_quick_veto_duration",
+    "z1_cooling_temp_time_controlled",
+    "z1_cooling_temp_manual",
+    "hc1_dew_point_offset",
+)
+_NUMBERS_BY_KEY = {d.key: d for d in NUMBER_DESCRIPTIONS}
+ZONE2_NUMBER_DESCRIPTIONS: tuple[SaunierGeniaNumberEntityDescription, ...] = tuple(
+    make_zone2_description(_NUMBERS_BY_KEY[key]) for key in _ZONE2_NUMBER_SOURCE_KEYS
+)
+NUMBER_DESCRIPTIONS = NUMBER_DESCRIPTIONS + ZONE2_NUMBER_DESCRIPTIONS
 
 
 async def async_setup_entry(

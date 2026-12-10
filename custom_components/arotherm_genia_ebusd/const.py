@@ -243,6 +243,10 @@ CIRCUIT_CTLS2 = "ctls2"
 CIRCUIT_CTLS3 = "ctls3"
 CIRCUIT_CTLV2 = "ctlv2"
 CIRCUIT_CTLV3 = "ctlv3"
+# Vaillant multiMATIC VRC 700 (eBUS address 0x15, scan ID "70000" -> ebusd loads 15.700.csv)
+CIRCUIT_700 = "700"
+# Scan IDs reported by ebusd for the VRC 700 controller (file name 15.700.csv)
+CONTROLLER_700_SCAN_IDS: frozenset[str] = frozenset({"700", "70000"})
 CONTROLLER_CIRCUITS: tuple[str, ...] = (
     CIRCUIT_BASS3,
     CIRCUIT_BASS2,
@@ -252,6 +256,7 @@ CONTROLLER_CIRCUITS: tuple[str, ...] = (
     CIRCUIT_CTLV3,
     CIRCUIT_CTLS2,
     CIRCUIT_CTLS3,
+    CIRCUIT_700,
 )
 # Controllers whose b5 55 schedule firmware enforces 10-minute time increments
 TEN_MINUTE_STEP_CONTROLLER_CIRCUITS: frozenset[str] = frozenset(
