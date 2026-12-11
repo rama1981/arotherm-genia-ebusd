@@ -9,7 +9,8 @@ type,circuit,level,name,comment,qq,zz,pbsb,id,*name,part,type,divisor/values,uni
 # 1. REAL-TIME TELEMETRY AND COMPRESSOR MODULATION (PASSIVE u, ON-DEMAND READ r & SLOW POLL r9)
 # ==============================================================================
 # Compressor real-time frame broadcast by central controller (b511,00)
-r;u,,,StateCompressor,compressor state and modulation,,,b511,00,flow_temp,,D2C,,°C,"flow temperature",ign,,IGN:1,,,,modulation,,UCH,2,%,"compressor modulation in 0.5 % steps",mode_flags,,UCH,,,"operating mode flags",state_bytes,,HEX:4,,,"state bytes"
+r;u,,,StateCompressor,compressor state and modulation,,,b511,00,flow_temp,,D2C,,°C,"flow temperature",WaterPressure,s,UCH,10,bar,,modulation,,UCH,2,%,"compressor modulation in 0.5 % steps",mode_flags,,UCH,,,"operating mode flags",state_bytes,,HEX:4,,,"state bytes"
+#r,,,Status00,,,,b511,00,S00_SupplyTemp,s,D2C,,°C,Temperatur,WaterPressure,s,UCH,10,bar,,S00_CompressorModulation,s,D1C,,%,,CompressorState,s,UCH,0=off;1=Heating Prerun;4=Heating;5=Heating Overrun;110=Defrosting,,,HeatingState,s,UCH,8=off;9=Heating,,,field6,s,UCH,,,,Defrost,s,UCH,0=inactive;32=active,,,S00_CompressorPower,s,D1C,,%,,,,,,,,,,,,,,,,,,,,,,,,,
 
 # Target power instruction and calculated setpoints (Controller 10 -> 08)
 uw,,,SetMode,Operation mode,,,b510,00,hcmode,,UCH,0=auto;1=off;2=heat;3=water,,boiler mode,flowtempdesired,,D1C,,°C,temperature,hwctempdesired,,D1C,,°C,temperature,hwcflowtempdesired,,D1C,,°C,temperature,ign,,IGN:1,,,,disablehc,,BI0,,,,disablehwctapping,,BI1,,,,disablehwcload,,BI2,,,,ign_1,,IGN:1,,,,remotecontrolhcpump,,BI0,,,,releasebackup,,BI1,,,,releasecooling,,BI2,,,
