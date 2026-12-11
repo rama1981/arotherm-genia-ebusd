@@ -30,7 +30,7 @@ r;u,,,PrEnergyEnvYieldCool,total cooling environmental energy yield,,,b516,1000f
 
 
 # Compressor and fan modulation state (Controller 10 -> 08)
-r;u,,,StateCompressor,compressor state and modulation,,,b511,00,flow_temp,,D2C,,°C,"flow temperature (same as RunDataFlowTemp)",ign,,IGN:1,,,,modulation,,UCH,2,%,"compressor modulation in 0.5 % steps (= display value, approx. 0.989 * compressor speed[rps] - 18.8)",mode_flags,,UCH,,,"operating mode flags (4 = heating, 24 = hot water seen)",state_bytes,,HEX:4,,,"state bytes (1st: 09 compressor on heating, 19 hot water; 4th: mirror of modulation byte)"
+r;u,,,StateCompressor,compressor state and modulation,,,b511,00,flow_temp,,D2C,,°C,"flow temperature (same as RunDataFlowTemp)",pressure,,UCH,10,bar,"water circuit pressure in 0.1 bar steps",modulation,,UCH,2,%,"compressor modulation in 0.5 % steps (= display value, approx. 0.989 * compressor speed[rps] - 18.8)",mode_flags,,UCH,,,"operating mode flags (4 = heating, 24 = hot water seen)",state_bytes,,HEX:4,,,"state bytes (1st: 09 compressor on heating, 19 hot water; 4th: mirror of modulation byte)"
 
 # Compressor runtime and cycles by mode (Heating, DHW, Cooling)
 r;u,,,RunStatsCompressorHc,compressor runtime and start count in heating mode,,,b511,1801,ign,,IGN:1,,,,runtime,,ULG,,min,"compressor runtime",cycles,,ULG,,,"start count"
