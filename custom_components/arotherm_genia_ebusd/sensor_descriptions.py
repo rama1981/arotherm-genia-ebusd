@@ -425,6 +425,18 @@ def _get_live_cop_attrs(coord: SaunierGeniaCoordinator) -> dict[str, Any]:
     return {"last_active_cop": coord.last_active_cop}
 
 
+def _get_state_compressor_pressure(coord: SaunierGeniaCoordinator) -> float | None:
+    """Return the water circuit pressure (bar) from StateCompressor (b5 11 00, byte 2).
+
+    The byte carries 0.1 bar steps. 0 and 0xFF (25.5 bar) are not plausible readings
+    and are reported as unknown (e.g. no pressure sensor fitted).
+    """
+    val = coord.get_float(CIRCUIT_HMUX0, "StateCompressor", "pressure")
+    if val is None or val <= 0.0 or val >= 25.5:
+        return None
+    return round(val, 1)
+
+
 def _get_compressor_modulation(coord: SaunierGeniaCoordinator) -> float | None:
     """Return true compressor modulation (%) from StateCompressor.
 
@@ -1026,6 +1038,19 @@ SENSOR_DESCRIPTIONS: tuple[SaunierGeniaSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=_get_compressor_modulation,
+    ),
+    SaunierGeniaSensorEntityDescription(
+        key="outdoor_unit_water_pressure",
+        translation_key="outdoor_unit_water_pressure",
+        device_key=DEVICE_OUTDOOR_UNIT,
+        circuit=CIRCUIT_HMUX0,
+        message="StateCompressor",
+        field="pressure",
+        native_unit_of_measurement=UnitOfPressure.BAR,
+        device_class=SensorDeviceClass.PRESSURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value_fn=_get_state_compressor_pressure,
     ),
     SaunierGeniaSensorEntityDescription(
         key="fan1_speed",

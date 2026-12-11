@@ -1273,6 +1273,9 @@
       },
       "hc2_mixer_movement": {
         "name": "Heating Circuit 2 Mixer Movement"
+      },
+      "outdoor_unit_water_pressure": {
+        "name": "Outdoor Unit Water Pressure"
       }
     },
     "button": {
