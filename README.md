@@ -1,3 +1,6 @@
+What a great job from https://github.com/R91g/arotherm-genia-ebusd
+
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/R91g/arotherm-genia-ebusd/main/custom_components/arotherm_genia_ebusd/brand/icon.png" alt="aroTHERM & GeniaAir (eBUS)" width="150">
 </p>
