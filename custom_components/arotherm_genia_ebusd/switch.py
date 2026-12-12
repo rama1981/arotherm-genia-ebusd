@@ -15,9 +15,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import CIRCUIT_BASS3, DEVICE_CLIMATE_CONTROLLER, DOMAIN
-from .coordinator import SaunierGeniaCoordinator
+from .coordinator import SaunierGeniaCoordinator, async_write_parameter_or_raise
 from .entity import SaunierGeniaEntity
-from .zone2 import make_zone2_description
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -29,6 +28,35 @@ class SaunierGeniaSwitchEntityDescription(SwitchEntityDescription):
     field: str = "value"
     payload_on: str = "on"
     payload_off: str = "off"
+    min_zone: int = 1
+
+
+def _build_secondary_zone_switches(
+    zone: int,
+) -> tuple[SaunierGeniaSwitchEntityDescription, ...]:
+    """Generate switch entity descriptions for heating zone 2 or 3."""
+    return (
+        SaunierGeniaSwitchEntityDescription(
+            key=f"hc{zone}_dew_point_monitoring",
+            translation_key=f"hc{zone}_dew_point_monitoring",
+            message=f"Hc{zone}DewPointMonitoring",
+            field="value",
+            payload_on="on",
+            payload_off="off",
+            entity_category=EntityCategory.CONFIG,
+            min_zone=zone,
+        ),
+        SaunierGeniaSwitchEntityDescription(
+            key=f"hc{zone}_cooling_enabled",
+            translation_key=f"hc{zone}_cooling_enabled",
+            message=f"Hc{zone}CoolingEnabled",
+            field="value",
+            payload_on="on",
+            payload_off="off",
+            entity_category=EntityCategory.CONFIG,
+            min_zone=zone,
+        ),
+    )
 
 
 STANDARD_SWITCH_DESCRIPTIONS: tuple[SaunierGeniaSwitchEntityDescription, ...] = (
@@ -78,16 +106,9 @@ STANDARD_SWITCH_DESCRIPTIONS: tuple[SaunierGeniaSwitchEntityDescription, ...] = 
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
     ),
+    *_build_secondary_zone_switches(2),
+    *_build_secondary_zone_switches(3),
 )
-
-
-# Heating circuit 2 (multiMATIC VRC 700, 15.700.csv): derived from the circuit 1 switch.
-# Disabled by default; auto-enabled once the controller reports a second circuit.
-_STANDARD_SWITCHES_BY_KEY = {d.key: d for d in STANDARD_SWITCH_DESCRIPTIONS}
-ZONE2_SWITCH_DESCRIPTIONS: tuple[SaunierGeniaSwitchEntityDescription, ...] = (
-    make_zone2_description(_STANDARD_SWITCHES_BY_KEY["hc1_cooling_enabled"]),
-)
-STANDARD_SWITCH_DESCRIPTIONS = STANDARD_SWITCH_DESCRIPTIONS + ZONE2_SWITCH_DESCRIPTIONS
 
 
 async def async_setup_entry(
@@ -97,10 +118,11 @@ async def async_setup_entry(
 ) -> None:
     """Set up Saunier Duval MiPro Sense Switch entities."""
     coordinator: SaunierGeniaCoordinator = hass.data[DOMAIN][entry.entry_id]
+    active_zones = getattr(coordinator, "heating_circuits", 1)
     # Entity Factory:
     # 1. DHW Boost switch: orchestrates one-time tank loading with automatic hysteresis bypass.
     # 2. Cooling Season switch: manual control over Lock 1 (calendar start/end dates).
-    # 3. Standard configuration switches (adaptive curve, parallel loading, global standby).
+    # 3. Standard configuration switches (adaptive curve, parallel loading, global standby, multi-zone cooling).
     entities: list[SwitchEntity] = [
         SaunierGeniaDhwBoostSwitch(coordinator),
         SaunierGeniaCoolingSeasonSwitch(coordinator),
@@ -109,6 +131,7 @@ async def async_setup_entry(
         *(
             SaunierGeniaStandardSwitch(coordinator, description)
             for description in STANDARD_SWITCH_DESCRIPTIONS
+            if description.min_zone <= active_zones
         ),
     ]
     async_add_entities(entities)
@@ -261,28 +284,38 @@ class SaunierGeniaCoolingSeasonSwitch(SaunierGeniaEntity, SwitchEntity):
         async with self._cooling_lock:
             start_date = self.coordinator.custom_cooling_start_date or "01;01;26"
             end_date = self.coordinator.custom_cooling_end_date or "01;01;99"
-            await self.coordinator.async_write_parameter(
-                CIRCUIT_BASS3, "CoolingStartDate", start_date
+            await async_write_parameter_or_raise(
+                self.coordinator, CIRCUIT_BASS3, "CoolingStartDate", start_date
             )
             await asyncio.sleep(0.5)
-            await self.coordinator.async_write_parameter(
-                CIRCUIT_BASS3, "CoolingEndDate", end_date
+            await async_write_parameter_or_raise(
+                self.coordinator, CIRCUIT_BASS3, "CoolingEndDate", end_date
             )
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Close Lock 1 to epoch 2019 (01;01;19) and set Z1OpModeCooling='off'."""
         async with self._cooling_lock:
-            await self.coordinator.async_write_parameter(
-                CIRCUIT_BASS3, "CoolingStartDate", "01;01;19"
+            await async_write_parameter_or_raise(
+                self.coordinator, CIRCUIT_BASS3, "CoolingStartDate", "01;01;19"
             )
             await asyncio.sleep(0.5)
-            await self.coordinator.async_write_parameter(
-                CIRCUIT_BASS3, "CoolingEndDate", "01;01;19"
+            await async_write_parameter_or_raise(
+                self.coordinator, CIRCUIT_BASS3, "CoolingEndDate", "01;01;19"
             )
             await asyncio.sleep(0.5)
-            await self.coordinator.async_write_parameter(
-                CIRCUIT_BASS3, "Z1OpModeCooling", "off"
+            await async_write_parameter_or_raise(
+                self.coordinator, CIRCUIT_BASS3, "Z1OpModeCooling", "off"
             )
+            for extra_zone in range(
+                2, getattr(self.coordinator, "heating_circuits", 1) + 1
+            ):
+                await asyncio.sleep(0.3)
+                await async_write_parameter_or_raise(
+                    self.coordinator,
+                    CIRCUIT_BASS3,
+                    f"Z{extra_zone}OpModeCooling",
+                    "off",
+                )
 
 
 class SaunierGeniaHolidayModeSwitch(SaunierGeniaEntity, SwitchEntity):
@@ -443,7 +476,8 @@ class SaunierGeniaStandardSwitch(SaunierGeniaEntity, SwitchEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the switch on."""
-        await self.coordinator.async_write_parameter(
+        await async_write_parameter_or_raise(
+            self.coordinator,
             self.entity_description.circuit,
             self.entity_description.message,
             self.entity_description.payload_on,
@@ -451,7 +485,8 @@ class SaunierGeniaStandardSwitch(SaunierGeniaEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
-        await self.coordinator.async_write_parameter(
+        await async_write_parameter_or_raise(
+            self.coordinator,
             self.entity_description.circuit,
             self.entity_description.message,
             self.entity_description.payload_off,

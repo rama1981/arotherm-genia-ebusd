@@ -2,13 +2,13 @@ set_weekly_timer:
   name: Set Weekly Schedule Timer (b5 55)
   description: >
     Configures a weekly schedule time slot on the climate controller (15.bass3 / 15.basv3 / 15.ctlv2 / 15.ctlv3)
-    for Zone 1 Heating, Domestic Hot Water (DHW), Cooling, Circulation, or Silent Mode. Supports up to 12 daily slots
+    for Zone 1–3 Heating, Domestic Hot Water (DHW), Zone 1–3 Cooling, Circulation, or Silent Mode. Supports up to 12 daily slots
     for heating, cooling, and silent mode, and up to 3 daily slots for DHW and circulation, plus deleting individual
     slots or clearing the entire day.
   fields:
     circuit_type:
       name: Circuit Type
-      description: "Schedule circuit to modify: 'heating' (Zone 1 Heating), 'dhw' (Domestic Hot Water), 'cooling' (Cooling), 'circulation' (Circulation), or 'silent' (Silent Mode)."
+      description: "Schedule circuit to modify: 'heating' (Z1Timer), 'heating_z2' (Z2Timer), 'heating_z3' (Z3Timer), 'dhw' (HwcTimer), 'cooling' (CoolingTimer), 'cooling_z2' (Z2CoolingTimer), 'cooling_z3' (Z3CoolingTimer), 'circulation' (CirculationTimer), or 'silent' (SilentTimer)."
       required: true
       example: "dhw"
       selector:
@@ -18,8 +18,16 @@ set_weekly_timer:
               value: "dhw"
             - label: "Zone 1 Heating / Calefacción Zona 1 (Z1Timer)"
               value: "heating"
-            - label: "Cooling / Refrigeración (CoolingTimer)"
+            - label: "Zone 2 Heating / Calefacción Zona 2 (Z2Timer)"
+              value: "heating_z2"
+            - label: "Zone 3 Heating / Calefacción Zona 3 (Z3Timer)"
+              value: "heating_z3"
+            - label: "Zone 1 Cooling / Refrigeración Zona 1 (CoolingTimer)"
               value: "cooling"
+            - label: "Zone 2 Cooling / Refrigeración Zona 2 (Z2CoolingTimer)"
+              value: "cooling_z2"
+            - label: "Zone 3 Cooling / Refrigeración Zona 3 (Z3CoolingTimer)"
+              value: "cooling_z3"
             - label: "Circulation / Recirculación (CirculationTimer)"
               value: "circulation"
             - label: "Silent Mode / Modo Silencioso (SilentTimer)"
@@ -265,12 +273,37 @@ quick_veto:
           step: 0.5
           unit_of_measurement: "h"
           mode: box
+    zone:
+      name: Heating Zone (Optional)
+      description: "Target heating zone (1, 2, or 3). Defaults to Zone 1."
+      required: false
+      default: 1
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 3
+          step: 1
+          mode: box
 
 cancel_quick_veto:
   name: Cancel Quick Veto
   description: >
-    Immediately cancels active heating or cooling Quick Veto on Zone 1 (15.bass3 / 15.basv3 / 15.ctlv2 / 15.ctlv3)
+    Immediately cancels active heating or cooling Quick Veto on the target heating zone (15.bass3 / 15.basv3 / 15.ctlv2 / 15.ctlv3)
     and restores the previous operating mode and manual setpoint.
+  fields:
+    zone:
+      name: Heating Zone (Optional)
+      description: "Target heating zone (1, 2, or 3). Defaults to Zone 1."
+      required: false
+      default: 1
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 3
+          step: 1
+          mode: box
 
 start_ventilation_boost:
   name: Start Intensive Ventilation Boost
@@ -472,13 +505,13 @@ read_time_program:
   name: Read Weekly Time Program
   description: >
     Reads the full 7-day weekly schedule for a controller time program
-    (Z1Timer, HwcTimer, CoolingTimer, CirculationTimer, or SilentTimer),
+    (Z1Timer, Z2Timer, Z3Timer, HwcTimer, CoolingTimer, Z2CoolingTimer, Z3CoolingTimer, CirculationTimer, or SilentTimer),
     hydrating missing slots from the eBUS when needed and returning structured JSON
     compatible with schedule UI cards (e.g. ebusd-time-program).
   fields:
     program:
       name: Time Program
-      description: "Controller time program prefix: 'Z1Timer', 'HwcTimer', 'CoolingTimer', 'CirculationTimer', or 'SilentTimer'."
+      description: "Controller time program prefix: 'Z1Timer', 'Z2Timer', 'Z3Timer', 'HwcTimer', 'CoolingTimer', 'Z2CoolingTimer', 'Z3CoolingTimer', 'CirculationTimer', or 'SilentTimer'."
       required: true
       example: "Z1Timer"
       selector:
@@ -487,10 +520,18 @@ read_time_program:
           options:
             - label: "Zone 1 Heating (Z1Timer)"
               value: "Z1Timer"
+            - label: "Zone 2 Heating (Z2Timer)"
+              value: "Z2Timer"
+            - label: "Zone 3 Heating (Z3Timer)"
+              value: "Z3Timer"
             - label: "Domestic Hot Water / DHW (HwcTimer)"
               value: "HwcTimer"
             - label: "Zone 1 Cooling (CoolingTimer)"
               value: "CoolingTimer"
+            - label: "Zone 2 Cooling (Z2CoolingTimer)"
+              value: "Z2CoolingTimer"
+            - label: "Zone 3 Cooling (Z3CoolingTimer)"
+              value: "Z3CoolingTimer"
             - label: "DHW Circulation (CirculationTimer)"
               value: "CirculationTimer"
             - label: "Silent Mode (SilentTimer)"
@@ -511,7 +552,7 @@ write_time_program:
   fields:
     program:
       name: Time Program
-      description: "Controller time program prefix: 'Z1Timer', 'HwcTimer', 'CoolingTimer', 'CirculationTimer', or 'SilentTimer'."
+      description: "Controller time program prefix: 'Z1Timer', 'Z2Timer', 'Z3Timer', 'HwcTimer', 'CoolingTimer', 'Z2CoolingTimer', 'Z3CoolingTimer', 'CirculationTimer', or 'SilentTimer'."
       required: true
       example: "Z1Timer"
       selector:
@@ -520,10 +561,18 @@ write_time_program:
           options:
             - label: "Zone 1 Heating (Z1Timer)"
               value: "Z1Timer"
+            - label: "Zone 2 Heating (Z2Timer)"
+              value: "Z2Timer"
+            - label: "Zone 3 Heating (Z3Timer)"
+              value: "Z3Timer"
             - label: "Domestic Hot Water / DHW (HwcTimer)"
               value: "HwcTimer"
             - label: "Zone 1 Cooling (CoolingTimer)"
               value: "CoolingTimer"
+            - label: "Zone 2 Cooling (Z2CoolingTimer)"
+              value: "Z2CoolingTimer"
+            - label: "Zone 3 Cooling (Z3CoolingTimer)"
+              value: "Z3CoolingTimer"
             - label: "DHW Circulation (CirculationTimer)"
               value: "CirculationTimer"
             - label: "Silent Mode (SilentTimer)"
@@ -553,7 +602,7 @@ write_time_program:
               value: "sunday"
     slots:
       name: Time Slots
-      description: "List of time slots ({start, end, temperature?}) in HH:MM format (up to 12 for Z1Timer/CoolingTimer/SilentTimer, up to 3 for HwcTimer/CirculationTimer). Pass an empty list [] to clear the day."
+      description: "List of time slots ({start, end, temperature?}) in HH:MM format (up to 12 for Z1Timer/Z2Timer/Z3Timer/CoolingTimer/Z2CoolingTimer/Z3CoolingTimer/SilentTimer, up to 3 for HwcTimer/CirculationTimer). Pass an empty list [] to clear the day."
       required: true
       example:
         - start: "14:00"

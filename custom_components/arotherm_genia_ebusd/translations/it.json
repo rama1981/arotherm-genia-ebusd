@@ -24,7 +24,8 @@
           "indoor_model": "Modello interfaccia / modulo idraulico interno",
           "has_wireless_room_unit": "Termostato ambiente wireless (ricevitore radio 04.netx3)",
           "has_migo_link": "Gateway cloud ufficiale (MiGo Link / myVAILLANT connect su eBUS f1)",
-          "has_vr70": "Modulo miscelatore / di espansione VR 70 (52.vr_70)"
+          "heating_circuits": "Circuiti / zone di riscaldamento attivi",
+          "mixer_module": "Modulo miscelatore / espansione (VR 70 / VR 71)"
         }
       },
       "ebusd_tcp": {
@@ -56,7 +57,8 @@
           "indoor_model": "Modello interfaccia / modulo idraulico interno",
           "has_wireless_room_unit": "Termostato ambiente wireless (ricevitore radio 04.netx3)",
           "has_migo_link": "Gateway cloud ufficiale (MiGo Link / myVAILLANT connect su eBUS f1)",
-          "has_vr70": "Modulo miscelatore / di espansione VR 70 (52.vr_70)"
+          "heating_circuits": "Circuiti / zone di riscaldamento attivi",
+          "mixer_module": "Modulo miscelatore / espansione (VR 70 / VR 71)"
         }
       },
       "reconfigure_ebusd_tcp": {
@@ -188,6 +190,21 @@
       },
       "zone_2_climate": {
         "name": "Clima Zona 2",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "comfort": "Programmato (Comfort)",
+              "manual": "Manuale continuo",
+              "eco": "Eco (Riduzione notturna)",
+              "boost": "Boost temporaneo (Quick Veto)",
+              "away": "Assenza (Vacanza)",
+              "ventilation": "Ventilazione intensiva (30 min)"
+            }
+          }
+        }
+      },
+      "zone_3_climate": {
+        "name": "Clima Zona 3",
         "state_attributes": {
           "preset_mode": {
             "state": {
@@ -338,6 +355,12 @@
       "hc2_summer_temp_limit": {
         "name": "Soglia temperatura esterna di spegnimento estivo (Circuito 2)"
       },
+      "hc2_cooling_flow_temp_desired_min": {
+        "name": "Temperatura minima di mandata raffrescamento (Circuito 2)"
+      },
+      "hc2_dew_point_offset": {
+        "name": "Offset punto di rugiada Circuito 2"
+      },
       "z2_night_temp": {
         "name": "Temperatura di riduzione notturna Zona 2 (Notte)"
       },
@@ -356,8 +379,44 @@
       "z2_cooling_temp_manual": {
         "name": "Setpoint raffrescamento manuale Zona 2"
       },
-      "hc2_dew_point_offset": {
-        "name": "Offset punto di rugiada Circuito 2"
+      "hc3_heat_curve": {
+        "name": "Curva climatica Circuito 3"
+      },
+      "hc3_excess_temp": {
+        "name": "Sovratemperatura di mandata Circuito 3 (ExcessTemp)"
+      },
+      "hc3_min_flow_temp_desired": {
+        "name": "Temperatura minima di mandata riscaldamento (Circuito 3)"
+      },
+      "hc3_max_flow_temp_desired": {
+        "name": "Temperatura massima di mandata riscaldamento (Circuito 3)"
+      },
+      "hc3_summer_temp_limit": {
+        "name": "Soglia temperatura esterna di spegnimento estivo (Circuito 3)"
+      },
+      "hc3_cooling_flow_temp_desired_min": {
+        "name": "Temperatura minima di mandata raffrescamento (Circuito 3)"
+      },
+      "hc3_dew_point_offset": {
+        "name": "Offset punto di rugiada Circuito 3"
+      },
+      "z3_night_temp": {
+        "name": "Temperatura di riduzione notturna Zona 3 (Notte)"
+      },
+      "z3_manual_temp": {
+        "name": "Setpoint riscaldamento manuale Zona 3"
+      },
+      "z3_quick_veto_temp": {
+        "name": "Setpoint Quick Veto Zona 3"
+      },
+      "z3_quick_veto_duration": {
+        "name": "Durata Quick Veto Zona 3"
+      },
+      "z3_cooling_temp_time_controlled": {
+        "name": "Setpoint raffrescamento a fasce orarie Zona 3 (Ridotto)"
+      },
+      "z3_cooling_temp_manual": {
+        "name": "Setpoint raffrescamento manuale Zona 3"
       }
     },
     "select": {
@@ -456,6 +515,39 @@
           "modulating": "Attiva (Modulante)",
           "thermostat": "Estesa (Stacco termostato)"
         }
+      },
+      "z3_op_mode": {
+        "name": "Modalità riscaldamento Zona 3",
+        "state": {
+          "off": "Spento",
+          "auto": "Programmazione oraria (Auto)",
+          "day": "Manuale continuo (Giorno)",
+          "night": "Riduzione notturna (Notte)"
+        }
+      },
+      "z3_op_mode_cooling": {
+        "name": "Modalità raffrescamento Zona 3",
+        "state": {
+          "off": "Spento",
+          "auto": "Programmazione oraria (Auto)",
+          "day": "Manuale continuo (Giorno)",
+          "night": "Riduzione (Notte / Eco)"
+        }
+      },
+      "hc3_auto_off_mode": {
+        "name": "Modalità attenuazione notturna Circuito 3",
+        "state": {
+          "eco": "Eco (Spegnimento)",
+          "night": "Normale (Riduzione notturna)"
+        }
+      },
+      "hc3_room_temp_switch_on": {
+        "name": "Influenza temperatura ambiente Circuito 3",
+        "state": {
+          "off": "Disattiva (Solo curva climatica)",
+          "modulating": "Attiva (Modulante)",
+          "thermostat": "Estesa (Stacco termostato)"
+        }
       }
     },
     "switch": {
@@ -486,8 +578,17 @@
       "hc1_cooling_enabled": {
         "name": "Raffrescamento Circuito 1 abilitato"
       },
+      "hc2_dew_point_monitoring": {
+        "name": "Monitoraggio punto di rugiada (Circuito 2)"
+      },
       "hc2_cooling_enabled": {
         "name": "Raffrescamento Circuito 2 abilitato"
+      },
+      "hc3_dew_point_monitoring": {
+        "name": "Monitoraggio punto di rugiada (Circuito 3)"
+      },
+      "hc3_cooling_enabled": {
+        "name": "Raffrescamento Circuito 3 abilitato"
       }
     },
     "datetime": {
@@ -524,6 +625,18 @@
       },
       "silent_mode_schedule_calendar": {
         "name": "Programmazione modalità silenziosa"
+      },
+      "z2_schedule_calendar": {
+        "name": "Programmazione riscaldamento Zona 2"
+      },
+      "z2_cooling_schedule_calendar": {
+        "name": "Programmazione raffrescamento Zona 2"
+      },
+      "z3_schedule_calendar": {
+        "name": "Programmazione riscaldamento Zona 3"
+      },
+      "z3_cooling_schedule_calendar": {
+        "name": "Programmazione raffrescamento Zona 3"
       }
     },
     "binary_sensor": {
@@ -581,6 +694,9 @@
       "solar_pump": {
         "name": "Pompa Solare"
       },
+      "hc2_pump_status": {
+        "name": "Stato circolatore Circuito 2"
+      },
       "z2_heating_demand": {
         "name": "Richiesta riscaldamento Zona 2"
       },
@@ -589,6 +705,27 @@
       },
       "z2_cooling_time_slot_active": {
         "name": "Fascia oraria raffrescamento Zona 2 attiva"
+      },
+      "hc3_pump_status": {
+        "name": "Stato circolatore Circuito 3"
+      },
+      "z3_heating_demand": {
+        "name": "Richiesta riscaldamento Zona 3"
+      },
+      "z3_time_slot_active": {
+        "name": "Fascia oraria riscaldamento Zona 3 attiva"
+      },
+      "z3_cooling_time_slot_active": {
+        "name": "Fascia oraria raffrescamento Zona 3 attiva"
+      },
+      "vr71_mc1_pump": {
+        "name": "Circolatore VR 71 MC1"
+      },
+      "vr71_mc2_pump": {
+        "name": "Circolatore VR 71 MC2"
+      },
+      "vr71_mc3_pump": {
+        "name": "Circolatore VR 71 MC3"
       }
     },
     "sensor": {
@@ -1254,9 +1391,6 @@
           "off": "Spento"
         }
       },
-      "hc2_pump_status": {
-        "name": "Stato circolatore Circuito 2"
-      },
       "hc2_circuit_type": {
         "name": "Tipo Circuito di riscaldamento 2",
         "state": {
@@ -1268,11 +1402,158 @@
           "pool": "Piscina"
         }
       },
+      "hc2_status": {
+        "name": "Codice stato Circuito di riscaldamento 2"
+      },
+      "z2_room_zone_mapping": {
+        "name": "Assegnazione sonda ambiente (Zona 2)",
+        "state": {
+          "none": "Nessuna",
+          "vrc700": "Regolatore principale (VRC 720 / MiPro Sense)",
+          "vr91_1": "Comando remoto 1 (VR 92 / MiPro Sense R #1)",
+          "vr91_2": "Comando remoto 2 (VR 92 / MiPro Sense R #2)",
+          "vr91_3": "Comando remoto 3 (VR 92 / MiPro Sense R #3)"
+        }
+      },
       "hc2_heat_curve_adaptation": {
         "name": "Adattamento curva climatica (Circuito 2)"
       },
       "hc2_mixer_movement": {
         "name": "Movimento miscelatrice Circuito 2"
+      },
+      "z2_quick_veto_remaining_time": {
+        "name": "Tempo residuo Quick Veto (Zona 2)"
+      },
+      "z2_weekly_schedule_summary": {
+        "name": "Programmazione settimanale riscaldamento Zona 2"
+      },
+      "z2_cooling_weekly_schedule_summary": {
+        "name": "Programmazione settimanale raffrescamento (Zona 2)"
+      },
+      "z3_room_temp": {
+        "name": "Temperatura ambiente Zona 3"
+      },
+      "z3_room_humidity": {
+        "name": "Umidità ambiente Zona 3"
+      },
+      "z3_actual_room_temp_desired": {
+        "name": "Setpoint ambiente effettivo Zona 3"
+      },
+      "hc3_flow_temp": {
+        "name": "Temperatura di mandata Circuito 3"
+      },
+      "hc3_actual_flow_temp_desired": {
+        "name": "Setpoint mandata calcolato Circuito 3"
+      },
+      "z3_status": {
+        "name": "Stato circuito Zona 3",
+        "state": {
+          "auto": "Automatico (Programmato)",
+          "ventilation": "Ventilazione",
+          "veto": "Forzatura manuale (Quick Veto)",
+          "holidayaway": "Vacanza / Assenza",
+          "load": "Carica",
+          "off": "Spento"
+        }
+      },
+      "hc3_circuit_type": {
+        "name": "Tipo Circuito di riscaldamento 3",
+        "state": {
+          "inactive": "Inattivo",
+          "mixer": "Miscelato",
+          "fixed": "Punto fisso",
+          "hwc": "ACS",
+          "returnincr": "Innalzamento ritorno",
+          "pool": "Piscina"
+        }
+      },
+      "hc3_status": {
+        "name": "Codice stato Circuito di riscaldamento 3"
+      },
+      "z3_room_zone_mapping": {
+        "name": "Assegnazione sonda ambiente (Zona 3)",
+        "state": {
+          "none": "Nessuna",
+          "vrc700": "Regolatore principale (VRC 720 / MiPro Sense)",
+          "vr91_1": "Comando remoto 1 (VR 92 / MiPro Sense R #1)",
+          "vr91_2": "Comando remoto 2 (VR 92 / MiPro Sense R #2)",
+          "vr91_3": "Comando remoto 3 (VR 92 / MiPro Sense R #3)"
+        }
+      },
+      "hc3_heat_curve_adaptation": {
+        "name": "Adattamento curva climatica (Circuito 3)"
+      },
+      "hc3_mixer_movement": {
+        "name": "Movimento miscelatrice Circuito 3"
+      },
+      "z3_quick_veto_remaining_time": {
+        "name": "Tempo residuo Quick Veto (Zona 3)"
+      },
+      "z3_weekly_schedule_summary": {
+        "name": "Programmazione settimanale riscaldamento Zona 3"
+      },
+      "z3_cooling_weekly_schedule_summary": {
+        "name": "Programmazione settimanale raffrescamento (Zona 3)"
+      },
+      "vr71_sensor_s1": {
+        "name": "Sonda VR 71 S1"
+      },
+      "vr71_sensor_s2": {
+        "name": "Sonda VR 71 S2"
+      },
+      "vr71_sensor_s3": {
+        "name": "Sonda VR 71 S3"
+      },
+      "vr71_sensor_s4": {
+        "name": "Sonda VR 71 S4"
+      },
+      "vr71_sensor_s5": {
+        "name": "Sonda VR 71 S5"
+      },
+      "vr71_sensor_s6": {
+        "name": "Sonda VR 71 S6"
+      },
+      "vr71_sensor_s7": {
+        "name": "Sonda VR 71 S7"
+      },
+      "vr71_sensor_s8": {
+        "name": "Sonda VR 71 S8"
+      },
+      "vr71_sensor_s9": {
+        "name": "Sonda VR 71 S9"
+      },
+      "vr71_sensor_s10": {
+        "name": "Sonda VR 71 S10"
+      },
+      "vr71_sensor_s11": {
+        "name": "Sonda VR 71 S11"
+      },
+      "vr71_sensor_s12": {
+        "name": "Sonda VR 71 S12"
+      },
+      "vr71_sensor_sx": {
+        "name": "Sonda VR 71 SX"
+      },
+      "vr71_mc1_flow_temp_desired": {
+        "name": "Temperatura target di mandata VR 71 MC1"
+      },
+      "vr71_mc1_mixer_position": {
+        "name": "Posizione miscelatrice VR 71 MC1"
+      },
+      "vr71_mc2_flow_temp_desired": {
+        "name": "Temperatura target di mandata VR 71 MC2"
+      },
+      "vr71_mc2_mixer_position": {
+        "name": "Posizione miscelatrice VR 71 MC2"
+      },
+      "vr71_mc3_flow_temp_desired": {
+        "name": "Temperatura target di mandata VR 71 MC3"
+      },
+      "vr71_mc3_mixer_position": {
+        "name": "Posizione miscelatrice VR 71 MC3"
+      },
+      "vr71_current_error": {
+        "name": "Errore attivo VR 71"
       }
     },
     "button": {
@@ -1499,11 +1780,11 @@
     },
     "read_time_program": {
       "name": "Leggi programma orario settimanale",
-      "description": "Legge l'intera programmazione settimanale di 7 giorni per un programma orario della centralina (Z1Timer, HwcTimer, CoolingTimer, CirculationTimer o SilentTimer), recuperando eventuali fasce mancanti dal bus eBUS e restituendo un JSON strutturato compatibile con le schede UI delle programmazioni.",
+      "description": "Legge l'intera programmazione settimanale di 7 giorni per un programma orario della centralina (Z1Timer, Z2Timer, Z3Timer, HwcTimer, CoolingTimer, Z2CoolingTimer, Z3CoolingTimer, CirculationTimer o SilentTimer), recuperando eventuali fasce mancanti dal bus eBUS e restituendo un JSON strutturato compatibile con le schede UI delle programmazioni.",
       "fields": {
         "program": {
           "name": "Programma orario",
-          "description": "Prefisso del programma orario della centralina: 'Z1Timer', 'HwcTimer', 'CoolingTimer', 'CirculationTimer' o 'SilentTimer'."
+          "description": "Prefisso del programma orario della centralina: 'Z1Timer', 'Z2Timer', 'Z3Timer', 'HwcTimer', 'CoolingTimer', 'Z2CoolingTimer', 'Z3CoolingTimer', 'CirculationTimer' o 'SilentTimer'."
         },
         "entry_id": {
           "name": "ID voce di configurazione (Opzionale)",
@@ -1517,7 +1798,7 @@
       "fields": {
         "program": {
           "name": "Programma orario",
-          "description": "Prefisso del programma orario della centralina: 'Z1Timer', 'HwcTimer', 'CoolingTimer', 'CirculationTimer' o 'SilentTimer'."
+          "description": "Prefisso del programma orario della centralina: 'Z1Timer', 'Z2Timer', 'Z3Timer', 'HwcTimer', 'CoolingTimer', 'Z2CoolingTimer', 'Z3CoolingTimer', 'CirculationTimer' o 'SilentTimer'."
         },
         "days": {
           "name": "Giorni della settimana",
@@ -1531,6 +1812,22 @@
           "name": "ID voce di configurazione (Opzionale)",
           "description": "ID opzionale della voce di configurazione quando sono configurate più istanze dell'integrazione."
         }
+      }
+    }
+  },
+  "selector": {
+    "heating_circuits": {
+      "options": {
+        "1": "1 circuito di riscaldamento (Zona 1)",
+        "2": "2 circuiti di riscaldamento (Zone 1 e 2)",
+        "3": "3 circuiti di riscaldamento (Zone 1, 2 e 3)"
+      }
+    },
+    "mixer_module": {
+      "options": {
+        "none": "Nessuno",
+        "vr_70": "VR 70 / FM3 / RED-3 (fino a 2 circuiti, 52.vr_70)",
+        "vr_71": "VR 71 / FM5 / RED-5 (fino a 3 circuiti, 26.vr_71)"
       }
     }
   }

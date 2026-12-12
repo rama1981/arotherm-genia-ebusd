@@ -48,6 +48,7 @@ from .const import (
     DEFAULT_HOLIDAY_TEMP,
     DEFAULT_MAX_TIMER_SLOTS,
     DEPRECATED_UNIQUE_ID_SUFFIXES,
+    DEVICE_MIXER_MODULE,
     DEVICE_OUTDOOR_UNIT,
     DOMAIN,
     MAX_SLOTS_BY_TIMER_PREFIX,
@@ -76,6 +77,7 @@ from .const import (
 )
 from .coordinator import SaunierGeniaCoordinator
 from .ebusd_tcp import async_open_ebusd_tcp_connection
+from .entity import build_device_info
 from .time_programs import (
     READ_TIME_PROGRAM_SCHEMA,
     WRITE_TIME_PROGRAM_SCHEMA,
@@ -156,7 +158,17 @@ def normalize_day_name(day_str: str) -> str:
 SET_WEEKLY_TIMER_SCHEMA = vol.Schema(
     {
         vol.Required("circuit_type"): vol.In(
-            ["heating", "dhw", "cooling", "circulation", "silent"]
+            [
+                "heating",
+                "heating_z2",
+                "heating_z3",
+                "dhw",
+                "cooling",
+                "cooling_z2",
+                "cooling_z3",
+                "circulation",
+                "silent",
+            ]
         ),
         vol.Required("day"): cv.string,
         vol.Optional("action", default="set"): vol.In(["set", "delete", "clear"]),
@@ -207,10 +219,19 @@ QUICK_VETO_SCHEMA = vol.Schema(
         vol.Optional("duration"): vol.All(
             vol.Coerce(float), vol.Range(min=0.5, max=12.0)
         ),
+        vol.Optional("zone", default=1): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=3)
+        ),
     }
 )
 
-CANCEL_QUICK_VETO_SCHEMA = vol.Schema({})
+CANCEL_QUICK_VETO_SCHEMA = vol.Schema(
+    {
+        vol.Optional("zone", default=1): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=3)
+        ),
+    }
+)
 START_VENTILATION_BOOST_SCHEMA = vol.Schema({})
 CANCEL_VENTILATION_BOOST_SCHEMA = vol.Schema({})
 
@@ -349,6 +370,104 @@ def _async_migrate_legacy_device_names(hass: HomeAssistant, entry: ConfigEntry) 
             dev_reg.async_update_device(device_entry.id, name=new_name)
 
 
+def _async_cleanup_unconfigured_hardware_registry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    coordinator: SaunierGeniaCoordinator,
+) -> None:
+    """Purge orphan Z2/Z3/VR70/VR71 entities and mixer device when circuits or modules are removed."""
+    ent_reg = er.async_get(hass)
+    removed_prefixes: list[str] = []
+    if coordinator.heating_circuits < 3:
+        removed_prefixes.extend(
+            (
+                "climate_zone_3",
+                "calendar_z3",
+                "bass3_z3",
+                "bass3_hc3",
+                "binary_bass3_z3",
+                "binary_bass3_hc3",
+                "number_bass3_z3",
+                "number_bass3_hc3",
+                "select_bass3_z3",
+                "select_bass3_hc3",
+                "switch_bass3_z3",
+                "switch_bass3_hc3",
+            )
+        )
+    if coordinator.heating_circuits < 2:
+        removed_prefixes.extend(
+            (
+                "climate_zone_2",
+                "calendar_z2",
+                "bass3_z2",
+                "bass3_hc2",
+                "binary_bass3_z2",
+                "binary_bass3_hc2",
+                "number_bass3_z2",
+                "number_bass3_hc2",
+                "select_bass3_z2",
+                "select_bass3_hc2",
+                "switch_bass3_z2",
+                "switch_bass3_hc2",
+            )
+        )
+    if not coordinator.has_vr70:
+        removed_prefixes.extend(("vr_70_", "binary_vr_70_"))
+    if not coordinator.has_vr71:
+        removed_prefixes.extend(("vr_71_", "binary_vr_71_"))
+
+    prefix_tuple = tuple(removed_prefixes)
+    entry_prefix = f"{entry.entry_id}_".lower()
+    if prefix_tuple:
+        for reg_entry in list(
+            er.async_entries_for_config_entry(ent_reg, entry.entry_id)
+        ):
+            uid_low = (reg_entry.unique_id or "").lower()
+            if not uid_low.startswith(entry_prefix):
+                continue
+            suffix = uid_low[len(entry_prefix) :]
+            if suffix.startswith(prefix_tuple):
+                _LOGGER.info(
+                    "Removing unconfigured multi-zone/mixer entity %s (unique_id=%s)",
+                    reg_entry.entity_id,
+                    reg_entry.unique_id,
+                )
+                ent_reg.async_remove(reg_entry.entity_id)
+
+    dev_reg = dr.async_get(hass)
+    mixer_identifier = (DOMAIN, f"{entry.entry_id}_{DEVICE_MIXER_MODULE}")
+    if hasattr(dev_reg, "async_get_device_by_identifier"):
+        mixer_device = dev_reg.async_get_device_by_identifier(
+            mixer_identifier, entry.entry_id
+        )
+    else:
+        mixer_device = dev_reg.async_get_device(identifiers={mixer_identifier})
+    if mixer_device is not None:
+        if not coordinator.has_vr70 and not coordinator.has_vr71:
+            _LOGGER.info(
+                "Removing unconfigured mixer module device %s (device_id=%s)",
+                mixer_device.name,
+                mixer_device.id,
+            )
+            dev_reg.async_remove_device(mixer_device.id)
+        else:
+            dev_info = build_device_info(coordinator, DEVICE_MIXER_MODULE)
+            update_kwargs: dict[str, Any] = {}
+            new_model = dev_info.get("model")
+            if new_model and new_model != mixer_device.model:
+                update_kwargs["model"] = new_model
+            new_name = dev_info.get("name")
+            if (
+                mixer_device.name_by_user is None
+                and new_name
+                and new_name != mixer_device.name
+            ):
+                update_kwargs["name"] = new_name
+            if update_kwargs:
+                dev_reg.async_update_device(mixer_device.id, **update_kwargs)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Saunier Duval GeniaAir Max ES & MiPro Sense from a config entry."""
     # 1. Initialize and connect the centralized eBUSd MQTT coordinator
@@ -357,8 +476,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
 
-    # 2. Clean up deprecated b5 16 entities before forwarding platform setups
+    # 2. Clean up deprecated b5 16 entities and unconfigured multi-zone/mixer hardware before forwarding setups
     _async_cleanup_deprecated_entities(hass, entry)
+    _async_cleanup_unconfigured_hardware_registry(hass, entry, coordinator)
     _async_migrate_legacy_device_names(hass, entry)
     _async_sync_tcp_diagnostic_entities(hass, entry, reload_on_change=False)
     _async_sync_schedule_calendar_entities(hass, entry, reload_on_change=False)
@@ -590,8 +710,13 @@ def _get_default_circuit_temp(
             except (ValueError, TypeError):
                 pass
         return 50.0
-    if circuit_type == "heating":
-        msg = coordinator.get_message(CIRCUIT_BASS3, "Z1ManualTemp") or {}
+    if circuit_type in ("heating", "heating_z2", "heating_z3"):
+        z_prefix = (
+            "Z2"
+            if circuit_type == "heating_z2"
+            else ("Z3" if circuit_type == "heating_z3" else "Z1")
+        )
+        msg = coordinator.get_message(CIRCUIT_BASS3, f"{z_prefix}ManualTemp") or {}
         raw = msg.get("temp", msg.get("value"))
         if raw is not None:
             try:
@@ -599,11 +724,21 @@ def _get_default_circuit_temp(
             except (ValueError, TypeError):
                 pass
         return 20.0
-    if circuit_type == "cooling":
-        msg = coordinator.get_message(CIRCUIT_BASS3, "Z1CoolingManualTemp") or {}
+    if circuit_type in ("cooling", "cooling_z2", "cooling_z3"):
+        z_prefix = (
+            "Z2"
+            if circuit_type == "cooling_z2"
+            else ("Z3" if circuit_type == "cooling_z3" else "Z1")
+        )
+        msg = (
+            coordinator.get_message(CIRCUIT_BASS3, f"{z_prefix}CoolingManualTemp") or {}
+        )
         raw = msg.get("temp", msg.get("value"))
         if raw is None:
-            msg = coordinator.get_message(CIRCUIT_BASS3, "Z1CoolingTempDesired") or {}
+            msg = (
+                coordinator.get_message(CIRCUIT_BASS3, f"{z_prefix}CoolingTempDesired")
+                or {}
+            )
             raw = msg.get("temp", msg.get("value"))
         if raw is not None:
             try:
@@ -1366,15 +1501,28 @@ def _async_register_services(hass: HomeAssistant) -> None:
 
             temperature: float | None = call.data.get("temperature")
             duration: float | None = call.data.get("duration")
+            zone: int = int(call.data.get("zone", 1))
 
             for coordinator in coordinators.values():
-                if coordinator.is_cooling_active():
+                if zone == 1 and coordinator.is_cooling_active():
                     await coordinator.async_set_cooling_quick_veto(
                         temperature=temperature,
                         duration=duration,
                     )
-                else:
+                elif zone != 1 and coordinator.is_cooling_active(zone=zone):
+                    await coordinator.async_set_cooling_quick_veto(
+                        temperature=temperature,
+                        duration=duration,
+                        zone=zone,
+                    )
+                elif zone == 1:
                     await coordinator.async_set_quick_veto(
+                        temperature=temperature,
+                        duration=duration,
+                    )
+                else:
+                    await coordinator.async_set_zone_quick_veto(
+                        zone=zone,
                         temperature=temperature,
                         duration=duration,
                     )
@@ -1394,13 +1542,34 @@ def _async_register_services(hass: HomeAssistant) -> None:
             if not coordinators:
                 raise HomeAssistantError(f"No configured instances of {DOMAIN} found.")
 
+            zone: int = int(call.data.get("zone", 1))
             for coordinator in coordinators.values():
-                if coordinator.cooling_quick_veto_active or getattr(
-                    coordinator, "pending_cooling_veto_restore", False
-                ):
-                    await coordinator.async_cancel_cooling_quick_veto(restore=True)
-                else:
+                is_cv_active = (
+                    coordinator.is_cooling_quick_veto_active(zone)
+                    if hasattr(coordinator, "is_cooling_quick_veto_active")
+                    else (zone == 1 and coordinator.cooling_quick_veto_active)
+                )
+                is_cv_pending = (
+                    coordinator.is_pending_cooling_veto_restore(zone)
+                    if hasattr(coordinator, "is_pending_cooling_veto_restore")
+                    else (
+                        zone == 1
+                        and bool(
+                            getattr(coordinator, "pending_cooling_veto_restore", False)
+                        )
+                    )
+                )
+                if is_cv_active or is_cv_pending:
+                    if zone == 1:
+                        await coordinator.async_cancel_cooling_quick_veto(restore=True)
+                    else:
+                        await coordinator.async_cancel_cooling_quick_veto(
+                            restore=True, zone=zone
+                        )
+                elif zone == 1:
                     await coordinator.async_cancel_quick_veto()
+                else:
+                    await coordinator.async_cancel_zone_quick_veto(zone=zone)
 
         hass.services.async_register(
             DOMAIN,

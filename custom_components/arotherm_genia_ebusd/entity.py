@@ -9,6 +9,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 
 from .const import (
+    CIRCUIT_720,
     CIRCUIT_700,
     CIRCUIT_BASS2,
     CIRCUIT_BASV2,
@@ -18,7 +19,6 @@ from .const import (
     CIRCUIT_CTLV2,
     CIRCUIT_CTLV3,
     CIRCUIT_GLOBAL,
-    CONTROLLER_CIRCUITS,
     DEVICE_CLIMATE_CONTROLLER,
     DEVICE_HYDRAULIC_INTERFACE,
     DEVICE_MIXER_MODULE,
@@ -30,7 +30,6 @@ from .const import (
     OUTDOOR_MODEL_SPECS,
 )
 from .coordinator import SaunierGeniaCoordinator
-from .zone2 import ZONE2_LIVE_MESSAGES, is_zone2_message
 
 
 def _device_info_supports_via_device_id(device_info_cls: Any = DeviceInfo) -> bool:
@@ -118,9 +117,10 @@ def build_device_info(
             else "MiPro Sense (Climate Controller)"
         )
         active_circuit = getattr(coordinator, "active_controller_circuit", None)
-        if active_circuit == CIRCUIT_700:
-            controller_name = "multiMATIC (Climate Controller)"
-            controller_model = "multiMATIC VRC 700 (700)"
+        if active_circuit == CIRCUIT_720:
+            controller_model = "sensoCOMFORT VRC 720 (72000)"
+        elif active_circuit == CIRCUIT_700:
+            controller_model = "sensoCOMFORT VRC 700 (700)"        
         elif active_circuit in (CIRCUIT_CTLV2, CIRCUIT_CTLV3):
             controller_model = f"sensoCOMFORT VRC 720 ({active_circuit.upper()})"
         elif active_circuit in (CIRCUIT_CTLS2, CIRCUIT_CTLS3):
@@ -161,16 +161,26 @@ def build_device_info(
         return DeviceInfo(**info_kwargs)
 
     if device_key == DEVICE_MIXER_MODULE:
-        mixer_name = (
-            "VR 70 (Mixer / Expansion Module)"
-            if is_vaillant
-            else "VR 70 / RED-3 (Mixer / Expansion Module)"
-        )
+        is_vr71 = bool(getattr(coordinator, "has_vr71", False))
+        if is_vr71:
+            mixer_name = (
+                "VR 71 (Mixer / Expansion Module)"
+                if is_vaillant
+                else "VR 71 / RED-5 (Mixer / Expansion Module)"
+            )
+            mixer_model = "Expansion / Mixer Module VR 71 (26.vr_71)"
+        else:
+            mixer_name = (
+                "VR 70 (Mixer / Expansion Module)"
+                if is_vaillant
+                else "VR 70 / RED-3 (Mixer / Expansion Module)"
+            )
+            mixer_model = "Expansion / Mixer Module VR 70 (52.vr_70)"
         info_kwargs = {
             "identifiers": {(DOMAIN, f"{entry_id}_{DEVICE_MIXER_MODULE}")},
             "name": mixer_name,
             "manufacturer": manufacturer,
-            "model": "Expansion / Mixer Module VR 70 (52.vr_70)",
+            "model": mixer_model,
             "sw_version": sw_version,
             "hw_version": hw_version,
             "serial_number": serial_number,
@@ -268,25 +278,6 @@ class SaunierGeniaEntity(Entity):
                     circuit, message, self._handle_coordinator_update
                 )
             )
-
-        # Heating circuit 2 registers (15.700.csv) are only polled while an enabled entity
-        # needs them: live state registers on the fallback interval, configuration values
-        # at startup and every 6 hours. Disabled entities never reach this point.
-        for circuit, message in dict.fromkeys(self._subscriptions):
-            if circuit.lower() not in CONTROLLER_CIRCUITS or not is_zone2_message(
-                message
-            ):
-                continue
-            if message in ZONE2_LIVE_MESSAGES:
-                self.async_on_remove(
-                    self.coordinator.async_register_optional_live_poll(
-                        circuit, message
-                    )
-                )
-            else:
-                self.async_on_remove(
-                    self.coordinator.async_register_optional_poll(circuit, message)
-                )
 
     @callback
     def _handle_coordinator_update(self) -> None:

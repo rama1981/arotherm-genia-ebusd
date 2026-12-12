@@ -39,8 +39,10 @@ from .const import (
     CONF_HAS_MIGO_LINK,
     CONF_HAS_VR70,
     CONF_HAS_WIRELESS_ROOM_UNIT,
+    CONF_HEATING_CIRCUITS,
     CONF_INDOOR_MODEL,
     CONF_MANUFACTURER,
+    CONF_MIXER_MODULE,
     CONF_MQTT_PREFIX,
     CONF_OUTDOOR_MODEL,
     CONF_PREREQUISITES_CONFIRMED,
@@ -54,11 +56,12 @@ from .const import (
     DEFAULT_FALLBACK_POLL_INTERVAL,
     DEFAULT_FORCE_DHW_BOOST,
     DEFAULT_HAS_MIGO_LINK,
-    DEFAULT_HAS_VR70,
     DEFAULT_HAS_WIRELESS_ROOM_UNIT,
+    DEFAULT_HEATING_CIRCUITS,
     DEFAULT_INDOOR_MODEL_SAUNIER,
     DEFAULT_INDOOR_MODEL_VAILLANT,
     DEFAULT_MANUFACTURER,
+    DEFAULT_MIXER_MODULE,
     DEFAULT_MQTT_PREFIX,
     DEFAULT_OUTDOOR_MODEL_SAUNIER,
     DEFAULT_OUTDOOR_MODEL_VAILLANT,
@@ -67,9 +70,14 @@ from .const import (
     INDOOR_MODELS_SAUNIER,
     MANUFACTURER_VAILLANT,
     MANUFACTURERS,
+    MIXER_MODULE_VR70,
+    MIXER_MODULES,
     OUTDOOR_MODELS_BY_MANUFACTURER,
     OUTDOOR_MODELS_SAUNIER,
     SECTION_ADVANCED_OPTIONS,
+    SUPPORTED_HEATING_CIRCUITS,
+    resolve_heating_circuits,
+    resolve_mixer_module,
 )
 from .ebusd_tcp import (
     LOOPBACK_HOSTS,
@@ -376,12 +384,16 @@ class SaunierGeniaConfigFlow(ConfigFlow, domain=DOMAIN):  # pyright: ignore[repo
     ) -> ConfigFlowResult:
         """Step 3: Select specific hardware models based on chosen manufacturer."""
         if user_input is not None:
+            mixer_module = resolve_mixer_module(user_input)
+            heating_circuits = resolve_heating_circuits(user_input)
             self._models_data = {
                 CONF_OUTDOOR_MODEL: user_input[CONF_OUTDOOR_MODEL],
                 CONF_INDOOR_MODEL: user_input[CONF_INDOOR_MODEL],
                 CONF_HAS_WIRELESS_ROOM_UNIT: user_input[CONF_HAS_WIRELESS_ROOM_UNIT],
                 CONF_HAS_MIGO_LINK: user_input[CONF_HAS_MIGO_LINK],
-                CONF_HAS_VR70: bool(user_input.get(CONF_HAS_VR70, DEFAULT_HAS_VR70)),
+                CONF_HEATING_CIRCUITS: heating_circuits,
+                CONF_MIXER_MODULE: mixer_module,
+                CONF_HAS_VR70: mixer_module == MIXER_MODULE_VR70,
             }
             return await self.async_step_ebusd_tcp()
 
@@ -415,10 +427,17 @@ class SaunierGeniaConfigFlow(ConfigFlow, domain=DOMAIN):  # pyright: ignore[repo
             if detected_hw is not None and detected_hw.has_migo_link is not None
             else DEFAULT_HAS_MIGO_LINK
         )
-        default_vr70 = (
-            detected_hw.has_vr70
-            if detected_hw is not None and detected_hw.has_vr70 is not None
-            else DEFAULT_HAS_VR70
+        if detected_hw is not None and detected_hw.mixer_module in MIXER_MODULES:
+            default_mixer = str(detected_hw.mixer_module)
+        elif detected_hw is not None and detected_hw.has_vr70 is True:
+            default_mixer = MIXER_MODULE_VR70
+        else:
+            default_mixer = DEFAULT_MIXER_MODULE
+        default_circuits = (
+            detected_hw.heating_circuits
+            if detected_hw is not None
+            and detected_hw.heating_circuits in SUPPORTED_HEATING_CIRCUITS
+            else DEFAULT_HEATING_CIRCUITS
         )
 
         schema = vol.Schema(
@@ -446,9 +465,25 @@ class SaunierGeniaConfigFlow(ConfigFlow, domain=DOMAIN):  # pyright: ignore[repo
                     default=default_migo_link,
                 ): BooleanSelector(),
                 vol.Required(
-                    CONF_HAS_VR70,
-                    default=default_vr70,
-                ): BooleanSelector(),
+                    CONF_HEATING_CIRCUITS,
+                    default=str(default_circuits),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=[str(c) for c in SUPPORTED_HEATING_CIRCUITS],
+                        mode=SelectSelectorMode.DROPDOWN,
+                        translation_key="heating_circuits",
+                    )
+                ),
+                vol.Required(
+                    CONF_MIXER_MODULE,
+                    default=default_mixer,
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=MIXER_MODULES,
+                        mode=SelectSelectorMode.DROPDOWN,
+                        translation_key="mixer_module",
+                    )
+                ),
             }
         )
 
@@ -548,17 +583,17 @@ class SaunierGeniaConfigFlow(ConfigFlow, domain=DOMAIN):  # pyright: ignore[repo
         entry = self._get_reconfigure_entry()
 
         if user_input is not None:
+            merged_input = {**entry.data, **user_input}
+            mixer_module = resolve_mixer_module(merged_input)
+            heating_circuits = resolve_heating_circuits(merged_input)
             self._models_data = {
                 CONF_OUTDOOR_MODEL: user_input[CONF_OUTDOOR_MODEL],
                 CONF_INDOOR_MODEL: user_input[CONF_INDOOR_MODEL],
                 CONF_HAS_WIRELESS_ROOM_UNIT: user_input[CONF_HAS_WIRELESS_ROOM_UNIT],
                 CONF_HAS_MIGO_LINK: user_input[CONF_HAS_MIGO_LINK],
-                CONF_HAS_VR70: bool(
-                    user_input.get(
-                        CONF_HAS_VR70,
-                        entry.data.get(CONF_HAS_VR70, DEFAULT_HAS_VR70),
-                    )
-                ),
+                CONF_HEATING_CIRCUITS: heating_circuits,
+                CONF_MIXER_MODULE: mixer_module,
+                CONF_HAS_VR70: mixer_module == MIXER_MODULE_VR70,
             }
             return await self.async_step_reconfigure_ebusd_tcp()
 
@@ -586,25 +621,12 @@ class SaunierGeniaConfigFlow(ConfigFlow, domain=DOMAIN):  # pyright: ignore[repo
         if default_indoor not in indoor_models:
             default_indoor = indoor_models[0]
 
-        if CONF_HAS_VR70 in entry.data:
-            default_vr70 = bool(entry.data[CONF_HAS_VR70])
-        else:
-            existing_host = (
-                str(entry.options.get(CONF_EBUSD_TCP_HOST) or "").strip() or None
-            )
-            existing_port = int(
-                entry.options.get(CONF_EBUSD_TCP_PORT, DEFAULT_EBUSD_TCP_PORT)
-                or DEFAULT_EBUSD_TCP_PORT
-            )
-            detected_hw = await self._async_detect_bus_hardware_once(
-                configured_host=existing_host,
-                port=existing_port,
-            )
-            default_vr70 = (
-                detected_hw.has_vr70
-                if detected_hw is not None and detected_hw.has_vr70 is not None
-                else DEFAULT_HAS_VR70
-            )
+        # Never auto-probe or auto-bump heating_circuits / mixer_module during Reconfigure:
+        # existing entries (including v1.4.1 upgrades without CONF_HEATING_CIRCUITS) must
+        # keep their configured single-zone/mixer defaults with zero active bus read traffic
+        # unless the user explicitly changes the selector.
+        default_mixer = resolve_mixer_module(entry.data)
+        default_circuits = resolve_heating_circuits(entry.data)
 
         schema = vol.Schema(
             {
@@ -633,9 +655,25 @@ class SaunierGeniaConfigFlow(ConfigFlow, domain=DOMAIN):  # pyright: ignore[repo
                     default=entry.data.get(CONF_HAS_MIGO_LINK, DEFAULT_HAS_MIGO_LINK),
                 ): BooleanSelector(),
                 vol.Required(
-                    CONF_HAS_VR70,
-                    default=default_vr70,
-                ): BooleanSelector(),
+                    CONF_HEATING_CIRCUITS,
+                    default=str(default_circuits),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=[str(c) for c in SUPPORTED_HEATING_CIRCUITS],
+                        mode=SelectSelectorMode.DROPDOWN,
+                        translation_key="heating_circuits",
+                    )
+                ),
+                vol.Required(
+                    CONF_MIXER_MODULE,
+                    default=default_mixer,
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=MIXER_MODULES,
+                        mode=SelectSelectorMode.DROPDOWN,
+                        translation_key="mixer_module",
+                    )
+                ),
             }
         )
 
