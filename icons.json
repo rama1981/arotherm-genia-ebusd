@@ -1,0 +1,1570 @@
+{
+  "services": {
+    "set_weekly_timer": "mdi:calendar-clock",
+    "force_dhw_boost": "mdi:water-boiler-alert",
+    "set_legionella_protection": "mdi:bacteria-outline",
+    "set_holiday_mode": "mdi:bag-suitcase",
+    "cancel_holiday_mode": "mdi:bag-suitcase-off",
+    "quick_veto": "mdi:timer-plus-outline",
+    "cancel_quick_veto": "mdi:timer-off-outline",
+    "start_ventilation_boost": "mdi:fan",
+    "cancel_ventilation_boost": "mdi:fan-off",
+    "dump_mqtt_values": "mdi:code-json",
+    "record_topic_changes": "mdi:record-rec",
+    "send_hex_command": "mdi:hexadecimal",
+    "read_parameter": "mdi:database-search",
+    "write_parameter": "mdi:database-edit",
+    "read_time_program": "mdi:calendar-search",
+    "write_time_program": "mdi:calendar-edit"
+  },
+  "entity": {
+    "climate": {
+      "zone_1_climate": {
+        "default": "mdi:thermostat",
+        "state": {
+          "off": "mdi:thermostat-box",
+          "heat": "mdi:radiator",
+          "cool": "mdi:snowflake",
+          "auto": "mdi:thermostat-auto"
+        }
+      },
+      "zone_2_climate": {
+        "default": "mdi:thermostat",
+        "state": {
+          "off": "mdi:thermostat-box",
+          "heat": "mdi:radiator",
+          "cool": "mdi:snowflake",
+          "auto": "mdi:thermostat-auto"
+        }
+      },
+      "zone_3_climate": {
+        "default": "mdi:thermostat",
+        "state": {
+          "off": "mdi:thermostat-box",
+          "heat": "mdi:radiator",
+          "cool": "mdi:snowflake",
+          "auto": "mdi:thermostat-auto"
+        }
+      }
+    },
+    "water_heater": {
+      "dhw_water_heater": {
+        "default": "mdi:water-boiler",
+        "state": {
+          "off": "mdi:water-boiler-off",
+          "eco": "mdi:calendar-clock",
+          "performance": "mdi:water-boiler",
+          "boost": "mdi:water-boiler-alert"
+        }
+      }
+    },
+    "select": {
+      "z1_op_mode": {
+        "default": "mdi:thermostat",
+        "state": {
+          "off": "mdi:power-off",
+          "auto": "mdi:calendar-clock",
+          "day": "mdi:white-balance-sunny",
+          "night": "mdi:weather-night"
+        }
+      },
+      "z1_op_mode_cooling": {
+        "default": "mdi:snowflake",
+        "state": {
+          "off": "mdi:snowflake-off",
+          "auto": "mdi:calendar-clock",
+          "day": "mdi:snowflake",
+          "night": "mdi:weather-night"
+        }
+      },
+      "hwc_op_mode": {
+        "default": "mdi:water-boiler",
+        "state": {
+          "off": "mdi:water-boiler-off",
+          "auto": "mdi:calendar-clock",
+          "day": "mdi:water-boiler",
+          "night": "mdi:weather-night"
+        }
+      },
+      "hc1_auto_off_mode": {
+        "default": "mdi:power-sleep",
+        "state": {
+          "eco": "mdi:leaf",
+          "night": "mdi:weather-night"
+        }
+      },
+      "hc1_room_temp_switch_on": {
+        "default": "mdi:thermostat",
+        "state": {
+          "off": "mdi:thermostat-box",
+          "modulating": "mdi:tune",
+          "thermostat": "mdi:thermometer-check"
+        }
+      },
+      "hwc_legionella_day": {
+        "default": "mdi:bacteria-outline"
+      },
+      "hwc_operating_mode": {
+        "default": "mdi:water-boiler-auto",
+        "state": {
+          "eco": "mdi:leaf",
+          "normal": "mdi:speedometer",
+          "balance": "mdi:scale-balance"
+        }
+      },
+      "z2_op_mode": {
+        "default": "mdi:thermostat",
+        "state": {
+          "off": "mdi:power-off",
+          "auto": "mdi:calendar-clock",
+          "day": "mdi:white-balance-sunny",
+          "night": "mdi:weather-night"
+        }
+      },
+      "z2_op_mode_cooling": {
+        "default": "mdi:snowflake",
+        "state": {
+          "off": "mdi:snowflake-off",
+          "auto": "mdi:calendar-clock",
+          "day": "mdi:snowflake",
+          "night": "mdi:weather-night"
+        }
+      },
+      "hc2_auto_off_mode": {
+        "default": "mdi:power-sleep",
+        "state": {
+          "eco": "mdi:leaf",
+          "night": "mdi:weather-night"
+        }
+      },
+      "hc2_room_temp_switch_on": {
+        "default": "mdi:thermostat",
+        "state": {
+          "off": "mdi:thermostat-box",
+          "modulating": "mdi:tune",
+          "thermostat": "mdi:thermometer-check"
+        }
+      },
+      "z3_op_mode": {
+        "default": "mdi:thermostat",
+        "state": {
+          "off": "mdi:power-off",
+          "auto": "mdi:calendar-clock",
+          "day": "mdi:white-balance-sunny",
+          "night": "mdi:weather-night"
+        }
+      },
+      "z3_op_mode_cooling": {
+        "default": "mdi:snowflake",
+        "state": {
+          "off": "mdi:snowflake-off",
+          "auto": "mdi:calendar-clock",
+          "day": "mdi:snowflake",
+          "night": "mdi:weather-night"
+        }
+      },
+      "hc3_auto_off_mode": {
+        "default": "mdi:power-sleep",
+        "state": {
+          "eco": "mdi:leaf",
+          "night": "mdi:weather-night"
+        }
+      },
+      "hc3_room_temp_switch_on": {
+        "default": "mdi:thermostat",
+        "state": {
+          "off": "mdi:thermostat-box",
+          "modulating": "mdi:tune",
+          "thermostat": "mdi:thermometer-check"
+        }
+      }
+    },
+    "switch": {
+      "dhw_boost_switch": {
+        "default": "mdi:lightning-bolt",
+        "state": {
+          "on": "mdi:lightning-bolt",
+          "off": "mdi:lightning-bolt-outline"
+        }
+      },
+      "cooling_season_authorization": {
+        "default": "mdi:snowflake-check",
+        "state": {
+          "on": "mdi:snowflake-check",
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "holiday_mode_switch": {
+        "default": "mdi:bag-suitcase",
+        "state": {
+          "on": "mdi:bag-suitcase",
+          "off": "mdi:bag-suitcase-off"
+        }
+      },
+      "ventilation_boost_switch": {
+        "default": "mdi:fan",
+        "state": {
+          "on": "mdi:fan",
+          "off": "mdi:fan-off"
+        }
+      },
+      "global_system_off": {
+        "default": "mdi:power",
+        "state": {
+          "on": "mdi:power-off",
+          "off": "mdi:power"
+        }
+      },
+      "adapt_heat_curve": {
+        "default": "mdi:chart-bell-curve",
+        "state": {
+          "on": "mdi:chart-bell-curve",
+          "off": "mdi:chart-bell-curve-cumulative"
+        }
+      },
+      "hwc_parallel_loading": {
+        "default": "mdi:swap-horizontal",
+        "state": {
+          "on": "mdi:swap-horizontal",
+          "off": "mdi:swap-horizontal-bold"
+        }
+      },
+      "dew_point_monitoring": {
+        "default": "mdi:water-alert-outline",
+        "state": {
+          "on": "mdi:water-alert",
+          "off": "mdi:water-check-outline"
+        }
+      },
+      "hc1_cooling_enabled": {
+        "default": "mdi:snowflake",
+        "state": {
+          "on": "mdi:snowflake",
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "hc2_dew_point_monitoring": {
+        "default": "mdi:water-alert-outline",
+        "state": {
+          "on": "mdi:water-alert",
+          "off": "mdi:water-check-outline"
+        }
+      },
+      "hc2_cooling_enabled": {
+        "default": "mdi:snowflake",
+        "state": {
+          "on": "mdi:snowflake",
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "hc3_dew_point_monitoring": {
+        "default": "mdi:water-alert-outline",
+        "state": {
+          "on": "mdi:water-alert",
+          "off": "mdi:water-check-outline"
+        }
+      },
+      "hc3_cooling_enabled": {
+        "default": "mdi:snowflake",
+        "state": {
+          "on": "mdi:snowflake",
+          "off": "mdi:snowflake-off"
+        }
+      }
+    },
+    "datetime": {
+      "cooling_start_datetime": {
+        "default": "mdi:calendar-arrow-right"
+      },
+      "cooling_end_datetime": {
+        "default": "mdi:calendar-arrow-left"
+      },
+      "holiday_start_datetime": {
+        "default": "mdi:calendar-arrow-right"
+      },
+      "holiday_end_datetime": {
+        "default": "mdi:calendar-arrow-left"
+      }
+    },
+    "time": {
+      "hwc_legionella_time": {
+        "default": "mdi:clock-alert-outline"
+      }
+    },
+    "binary_sensor": {
+      "compressor_active": {
+        "default": "mdi:heat-pump",
+        "state": {
+          "on": "mdi:heat-pump",
+          "off": "mdi:heat-pump-outline"
+        }
+      },
+      "primary_circulation_pump": {
+        "default": "mdi:pump",
+        "state": {
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
+      },
+      "defrost_active": {
+        "default": "mdi:snowflake-melt",
+        "state": {
+          "on": "mdi:snowflake-melt",
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "energy_integration_active": {
+        "default": "mdi:calculator",
+        "state": {
+          "on": "mdi:calculator",
+          "off": "mdi:calculator-variant-outline"
+        }
+      },
+      "z1_heating_demand": {
+        "default": "mdi:radiator",
+        "state": {
+          "on": "mdi:radiator",
+          "off": "mdi:radiator-off"
+        }
+      },
+      "cooling_release_status": {
+        "default": "mdi:snowflake-check",
+        "state": {
+          "on": "mdi:snowflake-check",
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "broadcast_cooling_active": {
+        "default": "mdi:snowflake",
+        "state": {
+          "on": "mdi:snowflake",
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "ebusd_signal": {
+        "default": "mdi:network",
+        "state": {
+          "on": "mdi:network-outline",
+          "off": "mdi:network-off-outline"
+        }
+      },
+      "ebusd_running": {
+        "default": "mdi:server-network",
+        "state": {
+          "on": "mdi:server-network",
+          "off": "mdi:server-network-off"
+        }
+      },
+      "maintenance_due": {
+        "default": "mdi:wrench-clock",
+        "state": {
+          "on": "mdi:wrench-clock",
+          "off": "mdi:wrench-check"
+        }
+      },
+      "four_way_valve": {
+        "default": "mdi:valve",
+        "state": {
+          "on": "mdi:valve-open",
+          "off": "mdi:valve-closed"
+        }
+      },
+      "high_pressure_cutout": {
+        "default": "mdi:gauge-full",
+        "state": {
+          "on": "mdi:alert-circle",
+          "off": "mdi:check-circle-outline"
+        }
+      },
+      "app_session_status": {
+        "default": "mdi:lan-connect",
+        "state": {
+          "on": "mdi:lan-connect",
+          "off": "mdi:lan-disconnect"
+        }
+      },
+      "z1_time_slot_active": {
+        "default": "mdi:calendar-clock",
+        "state": {
+          "on": "mdi:calendar-check",
+          "off": "mdi:calendar-remove-outline"
+        }
+      },
+      "z1_cooling_time_slot_active": {
+        "default": "mdi:calendar-clock",
+        "state": {
+          "on": "mdi:snowflake-check",
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "active_fault": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "on": "mdi:alert-circle",
+          "off": "mdi:check-circle-outline"
+        }
+      },
+      "system_health_alert": {
+        "default": "mdi:shield-check-outline",
+        "state": {
+          "on": "mdi:shield-alert",
+          "off": "mdi:shield-check-outline"
+        }
+      },
+      "vr70_mc1_pump": {
+        "default": "mdi:pump",
+        "state": {
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
+      },
+      "vr70_mc2_pump": {
+        "default": "mdi:pump",
+        "state": {
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
+      },
+      "solar_pump": {
+        "default": "mdi:pump",
+        "state": {
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
+      },
+      "hc2_pump_status": {
+        "default": "mdi:pump",
+        "state": {
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
+      },
+      "z2_heating_demand": {
+        "default": "mdi:radiator",
+        "state": {
+          "on": "mdi:radiator",
+          "off": "mdi:radiator-off"
+        }
+      },
+      "z2_time_slot_active": {
+        "default": "mdi:calendar-clock",
+        "state": {
+          "on": "mdi:calendar-check",
+          "off": "mdi:calendar-remove-outline"
+        }
+      },
+      "z2_cooling_time_slot_active": {
+        "default": "mdi:calendar-clock",
+        "state": {
+          "on": "mdi:snowflake-check",
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "hc3_pump_status": {
+        "default": "mdi:pump",
+        "state": {
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
+      },
+      "z3_heating_demand": {
+        "default": "mdi:radiator",
+        "state": {
+          "on": "mdi:radiator",
+          "off": "mdi:radiator-off"
+        }
+      },
+      "z3_time_slot_active": {
+        "default": "mdi:calendar-clock",
+        "state": {
+          "on": "mdi:calendar-check",
+          "off": "mdi:calendar-remove-outline"
+        }
+      },
+      "z3_cooling_time_slot_active": {
+        "default": "mdi:calendar-clock",
+        "state": {
+          "on": "mdi:snowflake-check",
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "vr71_mc1_pump": {
+        "default": "mdi:pump",
+        "state": {
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
+      },
+      "vr71_mc2_pump": {
+        "default": "mdi:pump",
+        "state": {
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
+      },
+      "vr71_mc3_pump": {
+        "default": "mdi:pump",
+        "state": {
+          "on": "mdi:pump",
+          "off": "mdi:pump-off"
+        }
+      },
+      "ebus_bus_problem": {
+        "default": "mdi:bus-alert",
+        "state": {
+          "on": "mdi:bus-alert",
+          "off": "mdi:check-network-outline"
+        }
+      }
+    },
+    "sensor": {
+      "hmu_status_code": {
+        "default": "mdi:heat-pump",
+        "state": {
+          "standby": "mdi:power-sleep",
+          "frost_protect": "mdi:snowflake-alert",
+          "heat_prerun": "mdi:pump",
+          "heat_compressor_active": "mdi:heat-pump",
+          "heat_compressor_blocked": "mdi:alert-circle",
+          "heat_compressor_shutdown": "mdi:heat-pump-outline",
+          "heat_overrun": "mdi:pump",
+          "cool_prerun": "mdi:pump",
+          "cool_compressor_active": "mdi:snowflake",
+          "cool_compressor_blocked": "mdi:alert-circle",
+          "cool_compressor_shutdown": "mdi:snowflake-alert",
+          "cool_overrun": "mdi:pump",
+          "hwc_prerun": "mdi:pump",
+          "hwc_compressor_active": "mdi:water-boiler",
+          "hwc_compressor_blocked": "mdi:alert-circle",
+          "hwc_overrun": "mdi:pump",
+          "heat_immersion_heater_active": "mdi:heating-coil",
+          "heat_immersion_active": "mdi:heating-coil",
+          "heat_immersion_heater_shutdown": "mdi:heating-coil",
+          "heat_immersion_heater_blocked": "mdi:alert-circle",
+          "hwc_immersion_heater_active": "mdi:heating-coil",
+          "hwc_immersion_active": "mdi:heating-coil",
+          "hwc_immersion_heater_shutdown": "mdi:heating-coil",
+          "hwc_immersion_heater_blocked": "mdi:alert-circle",
+          "deicing": "mdi:snowflake-melt",
+          "deicing_active": "mdi:snowflake-melt",
+          "deicing_time_too_long": "mdi:snowflake-alert",
+          "deicing_flow_temp_too_low": "mdi:snowflake-alert",
+          "compressor_oil_heating_active": "mdi:oil",
+          "air_purging_program_active": "mdi:air-filter",
+          "frequency_converter_fault": "mdi:alert-circle",
+          "frequency_converter_fault_compressor": "mdi:alert-circle",
+          "frequency_converter_fault_mains_voltage": "mdi:flash-alert",
+          "frequency_converter_fault_overheating": "mdi:thermometer-alert",
+          "connection_fault_frequency_converter": "mdi:lan-disconnect",
+          "fan1_blocked": "mdi:fan-alert",
+          "fan2_blocked": "mdi:fan-alert",
+          "fan1_airinlet_too_high": "mdi:thermometer-alert",
+          "fan1_airinlet_too_low": "mdi:snowflake-alert",
+          "fan1_wind": "mdi:weather-windy",
+          "fan2_wind": "mdi:weather-windy",
+          "building_circuit_head_limit_active": "mdi:gauge-full",
+          "building_circuit_flow_too_low": "mdi:water-alert",
+          "building_circuit_pump_fault": "mdi:pump-off",
+          "building_circuit_return_temp_too_low": "mdi:snowflake-alert",
+          "building_circuit_return_temp_too_high": "mdi:thermometer-alert",
+          "compressor_outlet_temp_too_high": "mdi:thermometer-alert",
+          "compressor_outlet_temp_too_high_1": "mdi:thermometer-alert",
+          "hot_gas_temp_switch_open": "mdi:thermometer-alert",
+          "current_limt_active": "mdi:current-ac",
+          "high_pressure_switch_open": "mdi:gauge-full",
+          "evaporation_temp_too_low": "mdi:snowflake-alert",
+          "condensation_temp_too_low": "mdi:snowflake-alert",
+          "evaporation_temp_too_high": "mdi:thermometer-alert",
+          "condensation_temp_too_high": "mdi:thermometer-alert",
+          "immersion_heater_flow_temp_too_high": "mdi:thermometer-alert",
+          "four_port_valve_position_fault": "mdi:valve"
+        }
+      },
+      "system_operating_state": {
+        "default": "mdi:heat-pump",
+        "state": {
+          "standby": "mdi:power-sleep",
+          "heating": "mdi:heat-pump",
+          "cooling": "mdi:snowflake",
+          "dhw": "mdi:water-boiler"
+        }
+      },
+      "z1_status": {
+        "default": "mdi:thermostat",
+        "state": {
+          "auto": "mdi:calendar-clock",
+          "ventilation": "mdi:fan",
+          "veto": "mdi:hand-back-right",
+          "holidayaway": "mdi:bag-suitcase",
+          "load": "mdi:lightning-bolt",
+          "off": "mdi:power-off"
+        }
+      },
+      "hwc_status": {
+        "default": "mdi:water-boiler",
+        "state": {
+          "auto": "mdi:calendar-clock",
+          "holidayaway": "mdi:bag-suitcase",
+          "load": "mdi:lightning-bolt",
+          "off": "mdi:water-boiler-off"
+        }
+      },
+      "vwzio_secondary_circuit_status": {
+        "default": "mdi:pipe-valve",
+        "state": {
+          "standby": "mdi:power-sleep",
+          "heating": "mdi:radiator",
+          "cooling": "mdi:snowflake",
+          "dhw": "mdi:water-boiler",
+          "overrun": "mdi:pump",
+          "venting": "mdi:air-filter"
+        }
+      },
+      "vwzio_secondary_circuit_hwc": {
+        "default": "mdi:pipe-valve",
+        "state": {
+          "standby": "mdi:power-sleep",
+          "dhw": "mdi:water-boiler"
+        }
+      },
+      "setmode_hc_mode": {
+        "default": "mdi:tune",
+        "state": {
+          "auto": "mdi:calendar-clock",
+          "off": "mdi:power-off",
+          "heat": "mdi:radiator",
+          "water": "mdi:water-boiler"
+        }
+      },
+      "electric_power_consumption": {
+        "default": "mdi:lightning-bolt"
+      },
+      "calculated_thermal_power": {
+        "default": "mdi:fire"
+      },
+      "calculated_live_cop": {
+        "default": "mdi:gauge"
+      },
+      "calculated_hc_cop": {
+        "default": "mdi:gauge"
+      },
+      "calculated_hwc_cop": {
+        "default": "mdi:gauge"
+      },
+      "calculated_cool_eer": {
+        "default": "mdi:gauge"
+      },
+      "calculated_global_efficiency": {
+        "default": "mdi:gauge-full"
+      },
+      "calculated_delta_t": {
+        "default": "mdi:thermometer-water"
+      },
+      "water_pressure": {
+        "default": "mdi:gauge"
+      },
+      "z1_room_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "primary_flow_rate": {
+        "default": "mdi:waves-arrow-right"
+      },
+      "refrigerant_high_pressure": {
+        "default": "mdi:gauge"
+      },
+      "compressor_modulation": {
+        "default": "mdi:percent"
+      },
+      "compressor_speed_rps": {
+        "default": "mdi:speedometer"
+      },
+      "fan1_speed": {
+        "default": "mdi:fan"
+      },
+      "fan2_speed": {
+        "default": "mdi:fan"
+      },
+      "building_cpump_power": {
+        "default": "mdi:pump"
+      },
+      "stats_4port_valve_hours": {
+        "default": "mdi:valve"
+      },
+      "stats_4port_valve_switches": {
+        "default": "mdi:valve"
+      },
+      "stats_compressor_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_compressor_starts": {
+        "default": "mdi:counter"
+      },
+      "stats_building_cpump_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_building_cpump_starts": {
+        "default": "mdi:counter"
+      },
+      "stats_condensate_tray_heater_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_fan1_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_fan2_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "z1_weekly_schedule_summary": {
+        "default": "mdi:calendar-clock"
+      },
+      "hwc_weekly_schedule_summary": {
+        "default": "mdi:calendar-clock"
+      },
+      "cooling_weekly_schedule_summary": {
+        "default": "mdi:calendar-clock"
+      },
+      "circulation_weekly_schedule_summary": {
+        "default": "mdi:calendar-clock"
+      },
+      "silent_mode_weekly_schedule_summary": {
+        "default": "mdi:volume-mute"
+      },
+      "solar_yield_total": {
+        "default": "mdi:solar-power"
+      },
+      "solar_collector_temp": {
+        "default": "mdi:solar-power-variant"
+      },
+      "solar_yield_temp": {
+        "default": "mdi:thermometer"
+      },
+      "solar_storage_temp_bottom": {
+        "default": "mdi:water-thermometer"
+      },
+      "solar_storage_temp_top": {
+        "default": "mdi:water-thermometer"
+      },
+      "solar_pump_hours": {
+        "default": "mdi:clock-outline"
+      },
+      "energy_thermal_hc": {
+        "default": "mdi:fire"
+      },
+      "energy_thermal_hwc": {
+        "default": "mdi:water-boiler"
+      },
+      "energy_thermal_cool": {
+        "default": "mdi:snowflake"
+      },
+      "energy_electric_hc_outdoor": {
+        "default": "mdi:lightning-bolt"
+      },
+      "energy_electric_hwc_outdoor": {
+        "default": "mdi:lightning-bolt"
+      },
+      "energy_electric_cool": {
+        "default": "mdi:lightning-bolt"
+      },
+      "energy_env_yield_hc": {
+        "default": "mdi:leaf"
+      },
+      "energy_env_yield_hwc": {
+        "default": "mdi:leaf"
+      },
+      "ebusd_uptime": {
+        "default": "mdi:timer-outline"
+      },
+      "ebusd_version": {
+        "default": "mdi:tag-outline"
+      },
+      "ebusd_scan_status": {
+        "default": "mdi:radar"
+      },
+      "ebusd_symbol_rate": {
+        "default": "mdi:speedometer"
+      },
+      "ebusd_reconnects": {
+        "default": "mdi:sync-alert"
+      },
+      "ebusd_masters": {
+        "default": "mdi:devices"
+      },
+      "ebusd_arbitration_latency": {
+        "default": "mdi:clock-fast"
+      },
+      "ebusd_missing_csv_devices": {
+        "default": "mdi:file-alert"
+      },
+      "holiday_duration_remaining": {
+        "default": "mdi:calendar-clock"
+      },
+      "cooling_duration_remaining": {
+        "default": "mdi:snowflake-check"
+      },
+      "quick_veto_remaining_time": {
+        "default": "mdi:timer-sand"
+      },
+      "ventilation_remaining_time": {
+        "default": "mdi:fan-clock"
+      },
+      "hmu_current_error": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "controller_current_error": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "vwzio_current_error": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "energy_integral": {
+        "default": "mdi:chart-areaspline"
+      },
+      "evaporation_temp": {
+        "default": "mdi:thermometer-minus"
+      },
+      "condensation_temp": {
+        "default": "mdi:thermometer-plus"
+      },
+      "condensate_temp": {
+        "default": "mdi:thermometer-water"
+      },
+      "superheat": {
+        "default": "mdi:thermometer-high"
+      },
+      "subcooling": {
+        "default": "mdi:thermometer-low"
+      },
+      "heat_output_internal": {
+        "default": "mdi:fire"
+      },
+      "compressor_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "eev_position_abs": {
+        "default": "mdi:valve"
+      },
+      "setmode_flow_temp_desired": {
+        "default": "mdi:thermometer"
+      },
+      "stats_hmu_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_hc_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_hc_starts": {
+        "default": "mdi:counter"
+      },
+      "stats_hwc_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_cooling_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_hwc_valve_switches": {
+        "default": "mdi:valve"
+      },
+      "stats_fan1_starts": {
+        "default": "mdi:counter"
+      },
+      "stats_fan2_starts": {
+        "default": "mdi:counter"
+      },
+      "stats_condensate_tray_heater_switches": {
+        "default": "mdi:counter"
+      },
+      "stats_compressor_hc_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_compressor_hc_starts": {
+        "default": "mdi:counter"
+      },
+      "stats_compressor_hwc_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_compressor_hwc_starts": {
+        "default": "mdi:counter"
+      },
+      "stats_compressor_cool_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_compressor_cool_starts": {
+        "default": "mdi:counter"
+      },
+      "vwzio_heater_energy": {
+        "default": "mdi:heating-coil"
+      },
+      "vwzio_heater_flow_temp": {
+        "default": "mdi:thermometer"
+      },
+      "stats_vwzio_heater_hc_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_vwzio_heater_hc_starts": {
+        "default": "mdi:counter"
+      },
+      "stats_vwzio_heater_hwc_hours": {
+        "default": "mdi:timer-sand"
+      },
+      "stats_vwzio_heater_hwc_starts": {
+        "default": "mdi:counter"
+      },
+      "calculated_system_total_energy": {
+        "default": "mdi:lightning-bolt"
+      },
+      "calculated_heating_total_energy": {
+        "default": "mdi:lightning-bolt"
+      },
+      "calculated_dhw_total_energy": {
+        "default": "mdi:lightning-bolt"
+      },
+      "hydraulic_scheme": {
+        "default": "mdi:pipe"
+      },
+      "hc1_pump_status": {
+        "default": "mdi:pump"
+      },
+      "flow_temp_precision": {
+        "default": "mdi:thermometer-water"
+      },
+      "return_temp_precision": {
+        "default": "mdi:thermometer-water"
+      },
+      "air_inlet_temp": {
+        "default": "mdi:thermometer"
+      },
+      "compressor_inlet_temp": {
+        "default": "mdi:thermometer-low"
+      },
+      "compressor_outlet_temp": {
+        "default": "mdi:thermometer-high"
+      },
+      "eev_outlet_temp": {
+        "default": "mdi:thermometer-minus"
+      },
+      "condenser_out_temp": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "displayed_outside_temp": {
+        "default": "mdi:thermometer"
+      },
+      "outside_temp_avg": {
+        "default": "mdi:thermometer"
+      },
+      "z1_room_temp": {
+        "default": "mdi:thermometer"
+      },
+      "z1_actual_room_temp_desired": {
+        "default": "mdi:thermostat"
+      },
+      "hc1_flow_temp": {
+        "default": "mdi:thermometer-water"
+      },
+      "hc1_actual_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "hwc_storage_temp": {
+        "default": "mdi:thermometer-water"
+      },
+      "hwc_flow_temp": {
+        "default": "mdi:thermometer-water"
+      },
+      "system_flow_temp": {
+        "default": "mdi:thermometer-water"
+      },
+      "hc_storage_temp_top": {
+        "default": "mdi:water-thermometer"
+      },
+      "hc_storage_temp_bottom": {
+        "default": "mdi:water-thermometer"
+      },
+      "hwc_storage_temp_top": {
+        "default": "mdi:water-thermometer"
+      },
+      "hwc_storage_temp_bottom": {
+        "default": "mdi:water-thermometer"
+      },
+      "bass3_energy_hc_this_month": {
+        "default": "mdi:fire"
+      },
+      "bass3_energy_hc_last_month": {
+        "default": "mdi:fire"
+      },
+      "bass3_energy_hc_total": {
+        "default": "mdi:fire"
+      },
+      "bass3_energy_hc_this_year": {
+        "default": "mdi:fire"
+      },
+      "bass3_energy_hc_last_year": {
+        "default": "mdi:fire"
+      },
+      "bass3_energy_hwc_this_month": {
+        "default": "mdi:water-boiler"
+      },
+      "bass3_energy_hwc_last_month": {
+        "default": "mdi:water-boiler"
+      },
+      "bass3_energy_hwc_total": {
+        "default": "mdi:water-boiler"
+      },
+      "bass3_energy_hwc_this_year": {
+        "default": "mdi:water-boiler"
+      },
+      "bass3_energy_hwc_last_year": {
+        "default": "mdi:water-boiler"
+      },
+      "bass3_energy_cooling_total": {
+        "default": "mdi:snowflake"
+      },
+      "bass3_energy_total": {
+        "default": "mdi:lightning-bolt"
+      },
+      "bass3_energy_total_this_month": {
+        "default": "mdi:lightning-bolt"
+      },
+      "bass3_energy_total_last_month": {
+        "default": "mdi:lightning-bolt"
+      },
+      "bass3_energy_total_this_year": {
+        "default": "mdi:lightning-bolt"
+      },
+      "bass3_energy_total_last_year": {
+        "default": "mdi:lightning-bolt"
+      },
+      "bass3_yield_total": {
+        "default": "mdi:leaf"
+      },
+      "bass3_yield_this_month": {
+        "default": "mdi:leaf"
+      },
+      "bass3_yield_last_month": {
+        "default": "mdi:leaf"
+      },
+      "bass3_yield_this_year": {
+        "default": "mdi:leaf"
+      },
+      "bass3_yield_last_year": {
+        "default": "mdi:leaf"
+      },
+      "vwzio_electric_power": {
+        "default": "mdi:lightning-bolt"
+      },
+      "vwzio_energy_electric_hc": {
+        "default": "mdi:lightning-bolt"
+      },
+      "vwzio_energy_electric_hwc": {
+        "default": "mdi:lightning-bolt"
+      },
+      "vwzio_energy_thermal_hc": {
+        "default": "mdi:fire"
+      },
+      "vwzio_energy_thermal_hwc": {
+        "default": "mdi:water-boiler"
+      },
+      "wireless_room_temp_dial": {
+        "default": "mdi:thermometer"
+      },
+      "wireless_room_target_temp": {
+        "default": "mdi:thermostat"
+      },
+      "broadcast_outside_temp": {
+        "default": "mdi:thermometer"
+      },
+      "broadcast_datetime": {
+        "default": "mdi:clock-outline"
+      },
+      "energy_env_yield_cool": {
+        "default": "mdi:snowflake-variant"
+      },
+      "hc1_circuit_type": {
+        "default": "mdi:pipe-valve"
+      },
+      "hc1_heat_curve_adaptation": {
+        "default": "mdi:chart-line-variant"
+      },
+      "hc1_mixer_movement": {
+        "default": "mdi:valve"
+      },
+      "multi_relay_setting": {
+        "default": "mdi:electric-switch"
+      },
+      "multi_input_setting": {
+        "default": "mdi:electric-switch",
+        "state": {
+          "off": "mdi:electric-switch",
+          "circulation": "mdi:pump",
+          "photovoltaic": "mdi:solar-power",
+          "cooling": "mdi:snowflake"
+        }
+      },
+      "sg_ready_status": {
+        "default": "mdi:transmission-tower",
+        "state": {
+          "normal": "mdi:transmission-tower",
+          "pv_boost": "mdi:solar-power",
+          "evu_lock": "mdi:transmission-tower-off",
+          "evu_lock_pv_boost": "mdi:alert-octagon"
+        }
+      },
+      "lpc_power_limit": {
+        "default": "mdi:flash-alert"
+      },
+      "lpc_nominal_max_power": {
+        "default": "mdi:flash-outline"
+      },
+      "vr70_sensor_s1": {
+        "default": "mdi:thermometer"
+      },
+      "vr70_sensor_s2": {
+        "default": "mdi:thermometer"
+      },
+      "vr70_sensor_s3": {
+        "default": "mdi:thermometer"
+      },
+      "vr70_sensor_s4": {
+        "default": "mdi:thermometer"
+      },
+      "vr70_sensor_s5": {
+        "default": "mdi:thermometer"
+      },
+      "vr70_sensor_s6": {
+        "default": "mdi:thermometer"
+      },
+      "vr70_mc1_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "vr70_mc1_mixer_position": {
+        "default": "mdi:valve"
+      },
+      "vr70_mc2_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "vr70_mc2_mixer_position": {
+        "default": "mdi:valve"
+      },
+      "vr70_current_error": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "building_pump_modulation": {
+        "default": "mdi:pump"
+      },
+      "hw_scop_hc_month": {
+        "default": "mdi:chart-line"
+      },
+      "hw_scop_hc_total": {
+        "default": "mdi:chart-line"
+      },
+      "hw_scop_hwc_month": {
+        "default": "mdi:chart-line"
+      },
+      "hw_scop_hwc_total": {
+        "default": "mdi:chart-line"
+      },
+      "maintenance_date": {
+        "default": "mdi:wrench-clock"
+      },
+      "backup_heater_power": {
+        "default": "mdi:heating-coil"
+      },
+      "z2_room_temp": {
+        "default": "mdi:thermometer"
+      },
+      "z2_room_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "z2_actual_room_temp_desired": {
+        "default": "mdi:thermostat"
+      },
+      "hc2_flow_temp": {
+        "default": "mdi:thermometer-water"
+      },
+      "hc2_actual_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "z2_status": {
+        "default": "mdi:thermostat",
+        "state": {
+          "auto": "mdi:calendar-clock",
+          "ventilation": "mdi:fan",
+          "veto": "mdi:hand-back-right",
+          "holidayaway": "mdi:bag-suitcase",
+          "load": "mdi:lightning-bolt",
+          "off": "mdi:power-off"
+        }
+      },
+      "hc2_circuit_type": {
+        "default": "mdi:pipe-valve"
+      },
+      "hc2_status": {
+        "default": "mdi:information-outline"
+      },
+      "z2_room_zone_mapping": {
+        "default": "mdi:home-thermometer-outline"
+      },
+      "hc2_heat_curve_adaptation": {
+        "default": "mdi:chart-line-variant"
+      },
+      "hc2_mixer_movement": {
+        "default": "mdi:valve"
+      },
+      "z2_quick_veto_remaining_time": {
+        "default": "mdi:timer-sand"
+      },
+      "z2_weekly_schedule_summary": {
+        "default": "mdi:calendar-clock"
+      },
+      "z2_cooling_weekly_schedule_summary": {
+        "default": "mdi:calendar-clock"
+      },
+      "z3_room_temp": {
+        "default": "mdi:thermometer"
+      },
+      "z3_room_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "z3_actual_room_temp_desired": {
+        "default": "mdi:thermostat"
+      },
+      "hc3_flow_temp": {
+        "default": "mdi:thermometer-water"
+      },
+      "hc3_actual_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "z3_status": {
+        "default": "mdi:thermostat",
+        "state": {
+          "auto": "mdi:calendar-clock",
+          "ventilation": "mdi:fan",
+          "veto": "mdi:hand-back-right",
+          "holidayaway": "mdi:bag-suitcase",
+          "load": "mdi:lightning-bolt",
+          "off": "mdi:power-off"
+        }
+      },
+      "hc3_circuit_type": {
+        "default": "mdi:pipe-valve"
+      },
+      "hc3_status": {
+        "default": "mdi:information-outline"
+      },
+      "z3_room_zone_mapping": {
+        "default": "mdi:home-thermometer-outline"
+      },
+      "hc3_heat_curve_adaptation": {
+        "default": "mdi:chart-line-variant"
+      },
+      "hc3_mixer_movement": {
+        "default": "mdi:valve"
+      },
+      "z3_quick_veto_remaining_time": {
+        "default": "mdi:timer-sand"
+      },
+      "z3_weekly_schedule_summary": {
+        "default": "mdi:calendar-clock"
+      },
+      "z3_cooling_weekly_schedule_summary": {
+        "default": "mdi:calendar-clock"
+      },
+      "vr71_sensor_s1": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_s2": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_s3": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_s4": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_s5": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_s6": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_s7": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_s8": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_s9": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_s10": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_s11": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_s12": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_sensor_sx": {
+        "default": "mdi:thermometer"
+      },
+      "vr71_mc1_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "vr71_mc1_mixer_position": {
+        "default": "mdi:valve"
+      },
+      "vr71_mc2_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "vr71_mc2_mixer_position": {
+        "default": "mdi:valve"
+      },
+      "vr71_mc3_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "vr71_mc3_mixer_position": {
+        "default": "mdi:valve"
+      },
+      "vr71_current_error": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "ebus_bus_health": {
+        "default": "mdi:heart-pulse",
+        "state": {
+          "ok": "mdi:check-network-outline",
+          "tx_degraded": "mdi:transmission-tower-off",
+          "rx_stalled": "mdi:lan-pending",
+          "no_signal": "mdi:signal-off",
+          "daemon_offline": "mdi:server-network-off"
+        }
+      },
+      "ebusd_symbol_latency": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "number": {
+      "hc1_heat_curve": {
+        "default": "mdi:chart-bell-curve"
+      },
+      "holiday_temp": {
+        "default": "mdi:thermometer"
+      },
+      "hwc_temp_desired": {
+        "default": "mdi:thermometer-water"
+      },
+      "z1_night_temp": {
+        "default": "mdi:weather-night"
+      },
+      "z1_manual_temp": {
+        "default": "mdi:hand-back-right"
+      },
+      "z1_quick_veto_temp": {
+        "default": "mdi:lightning-bolt"
+      },
+      "z1_quick_veto_duration": {
+        "default": "mdi:timer-outline"
+      },
+      "z1_quick_veto_boost_delta": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "z1_cooling_quick_veto_boost_delta": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "z1_cooling_temp_manual": {
+        "default": "mdi:snowflake"
+      },
+      "z1_cooling_temp_time_controlled": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "cylinder_charge_hyst": {
+        "default": "mdi:arrow-expand-vertical"
+      },
+      "cylinder_charge_offset": {
+        "default": "mdi:plus-minus"
+      },
+      "buffer_charge_offset": {
+        "default": "mdi:plus-minus"
+      },
+      "max_room_humidity": {
+        "default": "mdi:water-percent"
+      },
+      "alternative_point": {
+        "default": "mdi:thermometer"
+      },
+      "bivalence_point_hc": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "bivalence_point_hwc": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "hc1_min_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "hc1_max_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "cooling_flow_temp_desired_min": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "emergency_flow_temp_desired": {
+        "default": "mdi:thermometer-alert"
+      },
+      "hc1_summer_temp_limit": {
+        "default": "mdi:weather-sunny-alert"
+      },
+      "hc1_excess_temp": {
+        "default": "mdi:plus-minus"
+      },
+      "max_cylinder_charge_time": {
+        "default": "mdi:timer-outline"
+      },
+      "hwc_lock_time": {
+        "default": "mdi:timer-lock-outline"
+      },
+      "hwc_max_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "compressor_silent_operation_level": {
+        "default": "mdi:volume-mute"
+      },
+      "hc1_dew_point_offset": {
+        "default": "mdi:water-thermometer"
+      },
+      "cooling_outside_temp_threshold": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "offset_outside_temp": {
+        "default": "mdi:thermometer-plus"
+      },
+      "continuous_heating_threshold": {
+        "default": "mdi:thermometer-low"
+      },
+      "frost_override_time": {
+        "default": "mdi:timer-sand"
+      },
+      "hc2_heat_curve": {
+        "default": "mdi:chart-bell-curve"
+      },
+      "hc2_excess_temp": {
+        "default": "mdi:plus-minus"
+      },
+      "hc2_min_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "hc2_max_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "hc2_summer_temp_limit": {
+        "default": "mdi:weather-sunny-alert"
+      },
+      "hc2_cooling_flow_temp_desired_min": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "hc2_dew_point_offset": {
+        "default": "mdi:water-thermometer"
+      },
+      "z2_night_temp": {
+        "default": "mdi:weather-night"
+      },
+      "z2_manual_temp": {
+        "default": "mdi:hand-back-right"
+      },
+      "z2_quick_veto_temp": {
+        "default": "mdi:lightning-bolt"
+      },
+      "z2_quick_veto_duration": {
+        "default": "mdi:timer-outline"
+      },
+      "z2_cooling_temp_time_controlled": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "z2_cooling_temp_manual": {
+        "default": "mdi:snowflake"
+      },
+      "hc3_heat_curve": {
+        "default": "mdi:chart-bell-curve"
+      },
+      "hc3_excess_temp": {
+        "default": "mdi:plus-minus"
+      },
+      "hc3_min_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "hc3_max_flow_temp_desired": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "hc3_summer_temp_limit": {
+        "default": "mdi:weather-sunny-alert"
+      },
+      "hc3_cooling_flow_temp_desired_min": {
+        "default": "mdi:thermometer-chevron-down"
+      },
+      "hc3_dew_point_offset": {
+        "default": "mdi:water-thermometer"
+      },
+      "z3_night_temp": {
+        "default": "mdi:weather-night"
+      },
+      "z3_manual_temp": {
+        "default": "mdi:hand-back-right"
+      },
+      "z3_quick_veto_temp": {
+        "default": "mdi:lightning-bolt"
+      },
+      "z3_quick_veto_duration": {
+        "default": "mdi:timer-outline"
+      },
+      "z3_cooling_temp_time_controlled": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "z3_cooling_temp_manual": {
+        "default": "mdi:snowflake"
+      }
+    },
+    "button": {
+      "ebusd_reload_csv": {
+        "default": "mdi:refresh"
+      },
+      "ebusd_restart_scan": {
+        "default": "mdi:radar"
+      }
+    },
+    "calendar": {
+      "z1_schedule_calendar": {
+        "default": "mdi:calendar-clock"
+      },
+      "hwc_schedule_calendar": {
+        "default": "mdi:calendar-clock"
+      },
+      "cooling_schedule_calendar": {
+        "default": "mdi:calendar-clock"
+      },
+      "circulation_schedule_calendar": {
+        "default": "mdi:calendar-clock"
+      },
+      "silent_mode_schedule_calendar": {
+        "default": "mdi:calendar-clock"
+      },
+      "z2_schedule_calendar": {
+        "default": "mdi:calendar-clock"
+      },
+      "z2_cooling_schedule_calendar": {
+        "default": "mdi:calendar-clock"
+      },
+      "z3_schedule_calendar": {
+        "default": "mdi:calendar-clock"
+      },
+      "z3_cooling_schedule_calendar": {
+        "default": "mdi:calendar-clock"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "sections": {
+          "advanced_options": "mdi:cog-transfer-outline"
+        }
+      }
+    }
+  }
+}

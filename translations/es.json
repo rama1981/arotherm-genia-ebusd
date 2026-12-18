@@ -1,0 +1,1957 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Requisitos Previos Importantes (eBUSd)",
+        "description": "Antes de continuar, comprueba que tu demonio eBUSd está bien configurado. La mayoría de incidencias se deben a usar los CSV por defecto o el sondeo heredado del add-on:\n\n1. **Instala nuestros archivos CSV** (`broadcast.csv` y `vaillant/*.csv`) en tu carpeta local de configuración de eBUSd ejecutando el instalador rápido desde Terminal & SSH o tu host de eBUSd (`{install_cmd}`), o cópialos manualmente desde la [carpeta ebusd-configuration en GitHub]({csv_url}).\n2. **Habilita los archivos locales y JSON en eBUSd**: configura `--configpath` apuntando a esa carpeta local junto con `--mqttjson`, `--scanconfig`, `--accesslevel=*`, `--mqtttopic=ebusd/%circuit/%name` y `--mqttvar=filter-direction=r|u|^w`.\n3. **Si usas el Add-on eBUSd de Home Assistant (`LukasGrebe/ha-addons`)**: es **obligatorio desactivar** en sus opciones **\"Seed HA MQTT integration config (only needed once)\"** (`seed_mqtt_cfg`) y habilitar la configuración de archivos locales; si se deja activo, el add-on sondea más de 160 registros antiguos y satura el bus.\n\nInstrucciones paso a paso: [Guía de Instalación de eBUSd]({guide_url}).",
+        "data": {
+          "confirm_prerequisites": "Confirmo que he copiado los CSV del repositorio, configurado eBUSd en local y desactivado 'Seed HA MQTT integration config' (si uso el add-on)"
+        }
+      },
+      "mqtt": {
+        "title": "Configurar Bomba de Calor (eBUSd)",
+        "description": "Configura la conexión MQTT local con el demonio eBUSd (`--mqttjson` activado) y selecciona el fabricante de tu instalación.",
+        "data": {
+          "mqtt_prefix": "Prefijo del tópico MQTT en eBUSd",
+          "manufacturer": "Fabricante del equipo"
+        }
+      },
+      "models": {
+        "title": "Modelos de Hardware Instalado",
+        "description": "Selecciona la unidad exterior de aerotermia, el módulo o torre hidráulica interior y los accesorios instalados.",
+        "data": {
+          "outdoor_model": "Modelo de unidad exterior (Bomba de Calor)",
+          "indoor_model": "Modelo de interfaz / módulo hidráulico interior",
+          "has_wireless_room_unit": "Termostato de ambiente inalámbrico (receptor radio 04.netx3)",
+          "has_migo_link": "Pasarela oficial en nube (MiGo Link / myVAILLANT connect en eBUS f1)",
+          "heating_circuits": "Circuitos / zonas de calefacción activos",
+          "mixer_module": "Módulo mezclador / expansión (VR 70 / VR 71)"
+        }
+      },
+      "ebusd_tcp": {
+        "title": "Conexión TCP con eBUSd (Opcional)",
+        "description": "**Paso opcional.** Configura la conexión directa por TCP con tu demonio eBUSd para activar diagnósticos físicos del bus en tiempo real, verificación automática de los CSV, botones de control del demonio y escrituras confirmadas con reintentos.\n\n- Si se ha detectado automáticamente el add-on de eBUSd en Home Assistant o un demonio local, el interruptor, el host y el puerto ya aparecerán **autocompletados abajo**.\n- Si no se ha detectado (por ejemplo, si eBUSd corre en otro equipo/IP), puedes escribir el host y el puerto manualmente o simplemente **dejarlo desactivado sin rellenar nada y continuar**. Todas las funciones principales (incluidos controles y programaciones horarias) funcionan con normalidad por MQTT y **siempre podrás configurarlo o cambiarlo más adelante en las opciones de la integración**.",
+        "data": {
+          "enable_ebusd_tcp": "Habilitar diagnóstico físico y comandos de eBUSd por TCP (opcional)",
+          "ebusd_tcp_host": "Host TCP de eBUSd (IP o nombre de host)",
+          "ebusd_tcp_port": "Puerto TCP de eBUSd"
+        },
+        "data_description": {
+          "enable_ebusd_tcp": "Opcional. Déjalo desactivado si solo quieres usar MQTT; podrás activarlo o cambiarlo en cualquier momento desde Configurar.",
+          "ebusd_tcp_host": "Se autocompleta si usas el add-on de eBUSd en Home Assistant (p. ej. 'b4d7ad18-ebusd') o un demonio local ('127.0.0.1'). Déjalo vacío si no vas a usar TCP.",
+          "ebusd_tcp_port": "Puerto TCP del demonio eBUSd (por defecto: 8888)."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurar Fabricante",
+        "description": "Cambia el fabricante del equipo instalado.",
+        "data": {
+          "manufacturer": "Fabricante del equipo"
+        }
+      },
+      "reconfigure_models": {
+        "title": "Reconfigurar Modelos de Hardware",
+        "description": "Actualiza los modelos instalados para el fabricante seleccionado.",
+        "data": {
+          "outdoor_model": "Modelo de unidad exterior (Bomba de Calor)",
+          "indoor_model": "Modelo de interfaz / módulo hidráulico interior",
+          "has_wireless_room_unit": "Termostato de ambiente inalámbrico (receptor radio 04.netx3)",
+          "has_migo_link": "Pasarela oficial en nube (MiGo Link / myVAILLANT connect en eBUS f1)",
+          "heating_circuits": "Circuitos / zonas de calefacción activos",
+          "mixer_module": "Módulo mezclador / expansión (VR 70 / VR 71)"
+        }
+      },
+      "reconfigure_ebusd_tcp": {
+        "title": "Reconfigurar Conexión TCP con eBUSd (Opcional)",
+        "description": "**Paso opcional.** Revisa o actualiza la conexión directa por TCP con tu demonio eBUSd (diagnósticos físicos del bus, verificación de CSV, botones de control del demonio y escrituras confirmadas con reintentos).\n\n- Si se ha detectado automáticamente el add-on de eBUSd o un demonio local, su host y puerto aparecen autocompletados abajo.\n- Puedes dejarlo desactivado sin afectar al funcionamiento por MQTT (controles y programaciones siguen funcionando por MQTT) y **siempre podrás cambiarlo más adelante desde las opciones de la integración**.",
+        "data": {
+          "enable_ebusd_tcp": "Habilitar diagnóstico físico y comandos de eBUSd por TCP (opcional)",
+          "ebusd_tcp_host": "Host TCP de eBUSd (IP o nombre de host)",
+          "ebusd_tcp_port": "Puerto TCP de eBUSd"
+        },
+        "data_description": {
+          "enable_ebusd_tcp": "Opcional. Déjalo desactivado si solo quieres usar MQTT; podrás activarlo o cambiarlo en cualquier momento desde Configurar.",
+          "ebusd_tcp_host": "Se autocompleta si usas el add-on de eBUSd en Home Assistant (p. ej. 'b4d7ad18-ebusd') o un demonio local ('127.0.0.1'). Déjalo vacío si no vas a usar TCP.",
+          "ebusd_tcp_port": "Puerto TCP del demonio eBUSd (por defecto: 8888)."
+        }
+      }
+    },
+    "error": {
+      "prerequisites_not_confirmed": "Debes confirmar que eBUSd y los archivos CSV del repositorio están configurados para poder continuar.",
+      "invalid_mqtt_prefix": "El prefijo MQTT no puede estar vacío.",
+      "mqtt_not_configured": "La integración MQTT de Home Assistant no está configurada o activa.",
+      "invalid_ebusd_tcp_host": "Introduce un host o dirección IP de eBUSd TCP, o desactiva TCP para continuar sin él.",
+      "cannot_connect_ebusd_tcp": "No se pudo conectar con un demonio eBUSd TCP en el host y puerto indicados. Revisa la dirección/puerto o desactiva TCP para continuar y configurarlo más tarde en Opciones."
+    },
+    "abort": {
+      "already_configured": "Esta instancia de eBUSd ya está configurada en Home Assistant."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de operación en caliente (aroTHERM & GeniaAir)",
+        "description": "Ajusta los algoritmos inteligentes de ACS Puntual (Boost Forzado), el Doble Cerrojo de refrigeración y el sondeo de respaldo.",
+        "sections": {
+          "advanced_options": {
+            "name": "Ajustes avanzados (Conexión TCP con eBUSd y Comandos HEX)",
+            "description": "Configura la conexión directa por socket TCP con el demonio eBUSd para activar métricas físicas y comandos avanzados en tiempo real.",
+            "data": {
+              "enable_ebusd_tcp": "Habilitar diagnóstico físico y comandos de eBUSd por TCP",
+              "ebusd_tcp_host": "Host TCP de eBUSd (IP o nombre de host)",
+              "ebusd_tcp_port": "Puerto TCP de eBUSd",
+              "enable_send_hex": "Habilitar servicio de comandos hexadecimales (send_hex_command)"
+            },
+            "data_description": {
+              "enable_ebusd_tcp": "Conecta periódicamente al socket TCP de eBUSd para obtener la tasa de símbolos, latencia de arbitraje, reconexiones del adaptador y verificar qué archivos CSV faltan por cargar. Habilita automáticamente las entidades de diagnóstico y los botones de recarga.",
+              "ebusd_tcp_host": "Dirección del demonio eBUSd. En Home Assistant OS con el add-on comunitario (LukasGrebe) se autodetecta o usa 'b4d7ad18-ebusd'. Si eBUSd corre con el puerto expuesto en local, usa '127.0.0.1'.",
+              "ebusd_tcp_port": "Puerto TCP del demonio eBUSd (por defecto: 8888).",
+              "enable_send_hex": "Permite enviar tramas hexadecimales en bruto directamente al bus mediante el servicio arotherm_genia_ebusd.send_hex_command. Requiere que eBUSd tenga activado el parámetro --enablehex en su configuración."
+            }
+          }
+        },
+        "data": {
+          "force_dhw_boost": "Activar ACS Boost Forzado Inteligente",
+          "auto_cooling_lock_bypass": "Abrir automáticamente el Cerrojo 1 de refrigeración (01;01;99) al activar modo Frío",
+          "enable_schedule_calendars": "Activar calendarios de programación horaria semanal en Home Assistant",
+          "fallback_poll_interval": "Intervalo de sondeo /get de respaldo si no hay pasarela oficial (segundos)",
+          "poll_outdoor_stats_with_gateway": "Sondear estadísticas y refrigerante de la unidad exterior con pasarela en nube",
+          "enable_ebusd_tcp": "Habilitar diagnóstico físico y comandos de eBUSd por TCP",
+          "ebusd_tcp_host": "Host TCP de eBUSd (IP o nombre de host)",
+          "ebusd_tcp_port": "Puerto TCP de eBUSd",
+          "enable_send_hex": "Habilitar servicio de comandos hexadecimales (send_hex_command)"
+        },
+        "data_description": {
+          "force_dhw_boost": "Aplica automáticamente T_actual + histéresis + 1.5 °C cuando la diferencia entre la consigna y la temperatura del depósito sea inferior a la histéresis.",
+          "auto_cooling_lock_bypass": "Desbloquea el cerrojo de refrigeración en el regulador al conmutar a frío.",
+          "enable_schedule_calendars": "Muestra calendarios semanales de solo lectura (Calefacción, ACS y Refrigeración; Circulación y Modo Silencioso ocultos por defecto) en la vista Calendario de Home Assistant sin añadir tráfico extra al bus eBUS.",
+          "fallback_poll_interval": "Frecuencia de sondeo cuando la instalación no cuenta con pasarela oficial en nube.",
+          "poll_outdoor_stats_with_gateway": "Actívalo si tu pasarela en nube (p. ej. VR 940f / sensoNET) no actualiza contadores de la unidad exterior, energía (Wh), velocidad del ventilador ni temperaturas del circuito frigorífico. Consulta los registros exteriores/hidráulicos con el intervalo anterior y contadores lentos cada hora sin sondear horarios del controlador.",
+          "enable_ebusd_tcp": "Conecta periódicamente al socket TCP de eBUSd para obtener la tasa de símbolos, latencia de arbitraje, reconexiones del adaptador y verificar qué archivos CSV faltan por cargar. Habilita automáticamente las entidades de diagnóstico y los botones de recarga.",
+          "ebusd_tcp_host": "Dirección del demonio eBUSd. En Home Assistant OS con el add-on comunitario (LukasGrebe) se autodetecta o usa 'b4d7ad18-ebusd'. Si eBUSd corre con el puerto expuesto en local, usa '127.0.0.1'.",
+          "ebusd_tcp_port": "Puerto TCP del demonio eBUSd (por defecto: 8888).",
+          "enable_send_hex": "Permite enviar tramas hexadecimales en bruto directamente al bus mediante el servicio arotherm_genia_ebusd.send_hex_command. Requiere que eBUSd tenga activado el parámetro --enablehex en su configuración."
+        }
+      }
+    }
+  },
+  "issues": {
+    "outdated_hmux0_csv": {
+      "title": "Archivo 08.hmux0.csv desactualizado en eBUSd",
+      "description": "Tu instancia de `ebusd` está usando una versión antigua de `vaillant/08.hmux0.csv` (faltan actualizaciones recientes como `HwcOperatingMode`, `StatusHistory`, `BuildingPumpModulation`, `HMUStatusCode` `272=building_circuit_head_limit_active`, `RunStatsCondensateTrayHeaterHours`, `RunStatsHwcValveSwitches`, `SubcoolingTemp` o `CompressorSilentOperationLevel`). Copia la última versión de `ebusd-configuration/vaillant/08.hmux0.csv` en tu carpeta de configuración de `ebusd` y reinicia `ebusd`. Este aviso desaparecerá automáticamente en cuanto `ebusd` recargue el CSV actualizado.\n\nComando rápido de instalación/actualización (ejecutar en Terminal & SSH o en tu host eBUSd):\n`{install_cmd}`"
+    },
+    "outdated_hmu_csv": {
+      "title": "Archivo 08.hmu.csv o 08.hmu.HW5103.csv desactualizado en eBUSd",
+      "description": "Tu instancia de `ebusd` está usando el CSV por defecto o una versión antigua de `vaillant/08.hmu.csv` o `08.hmu.HW5103.csv` (faltan mejoras recientes como `YieldCooling` en `ULG` kWh sin divisor `/10`, `HwcOperatingMode`, `HMUStatusCode` `272=building_circuit_head_limit_active` o contadores `b5 16` en Wh). Actualiza `ebusd-configuration/vaillant/08.hmu*.csv` en tu carpeta de configuración de `ebusd` y recarga/reinicia `ebusd`. Este aviso desaparecerá automáticamente al cargar el CSV actualizado.\n\nComando rápido de instalación/actualización (desde Terminal & SSH o tu host de eBUSd):\n`{install_cmd}`"
+    },
+    "outdated_controller_csv": {
+      "title": "Archivo de mando CSV desactualizado en eBUSd",
+      "description": "Tu instancia de `ebusd` está usando una versión antigua de `vaillant/15.*.csv` (`15.720`, `15.bass2`, `15.bass3`, `15.basv2`, `15.basv3`, `15.ctls2`, `15.ctls3`, `15.ctlv2`, `15.ctlv3`) o `vaillant/26.vr_71.csv` (faltan mejoras recientes como registros multi-zona `Hc2`/`Hc3` y `Z2`/`Z3`, `26.vr_71.csv` `SensorData1`/`SensorData2` o horarios de 12 franjas). Actualiza `ebusd-configuration/vaillant/*.csv` en tu carpeta de configuración de `ebusd` y recarga/reinicia `ebusd`. Este aviso desaparecerá automáticamente al cargar los archivos actualizados.\n\nComando rápido de instalación/actualización (desde Terminal & SSH o tu host de eBUSd):\n`{install_cmd}`"
+    },
+    "outdated_vwzio_csv": {
+      "title": "Archivo 76.vwzio.csv / 76.vwzio.HW0504.csv / 76.vwz.csv desactualizado en eBUSd",
+      "description": "Tu instancia de `ebusd` está usando una versión antigua de `vaillant/76.vwzio.csv` o `vaillant/76.vwzio.HW0504.csv` (faltan mejoras recientes como `LpcPowerLimit`/`LpcNominalPowerRange` §14a EnWG, `sg_ready_status` pasivo, `SetMode` `D1C` o `RunDataBackupHeaterPower`). Actualiza `ebusd-configuration/vaillant/76.vwz*.csv` en tu carpeta de configuración de `ebusd` y recarga/reinicia `ebusd`. Este aviso desaparecerá automáticamente al cargar el CSV actualizado.\n\nComando rápido de instalación/actualización (desde Terminal & SSH o tu host de eBUSd):\n`{install_cmd}`"
+    },
+    "missing_custom_csv": {
+      "title": "Archivos CSV no cargados o escaneo incompleto en eBUSd",
+      "description": "Tu instancia de `ebusd` recibe señal del bus eBUS, pero uno o varios circuitos CSV necesarios (`08.hmux0.csv`/`08.hmu.HW5103.csv`, `15.bass3`/`15.bass2`/`15.basv3`/`15.basv2`/`15.ctlv2`/`15.ctlv3`/`15.ctls2`/`15.ctls3.csv` o `76.vwzio.csv`/`76.vwzio.HW0504.csv`/`76.vwz.csv`) no se han cargado correctamente o han sufrido un timeout durante el escaneo inicial (`scan config ERR: read timeout`). Verifica que `broadcast.csv` y `vaillant/*.csv` de `ebusd-configuration/` estén en tu carpeta `--configpath` y reinicia `ebusd`. Este aviso desaparecerá automáticamente en cuanto los tres circuitos reporten telemetría.\n\nComando rápido de instalación/actualización (ejecutar desde Terminal & SSH o tu host de eBUSd):\n`{install_cmd}`"
+    },
+    "no_ebusd_mqtt_traffic": {
+      "title": "No se recibe tráfico MQTT en el prefijo {mqtt_prefix}",
+      "description": "Home Assistant no ha recibido ningún mensaje de `ebusd` bajo el prefijo MQTT configurado (`{mqtt_prefix}/#`). Comprueba que: (1) el prefijo MQTT coincide con la configuración de `ebusd` (`--mqtttopic=ebusd/%circuit/%name`), y (2) el add-on o servicio `ebusd` está en marcha y conectado al broker MQTT. Este aviso desaparecerá automáticamente en cuanto llegue el primer mensaje."
+    },
+    "mqttjson_not_enabled": {
+      "title": "El parámetro --mqttjson no está activado en eBUSd",
+      "description": "Tu instancia de `ebusd` está publicando valores en texto plano separados por punto y coma en lugar de objetos JSON. Añade `--mqttjson` a los argumentos de arranque de `ebusd` y reinícialo para que los mensajes multicampo (estado del compresor, programaciones horarias, fechas y potencia en vivo) puedan decodificarse correctamente. Este aviso desaparecerá automáticamente al recibir mensajes en formato JSON."
+    },
+    "ebusd_slow_polling_seed": {
+      "title": "Frecuencia de telemetría de eBUSd muy lenta (posible problema con seed_mqtt_cfg)",
+      "description": "La telemetría de consumo eléctrico de alta prioridad (`RunDataElectricPowerConsumption`) se está actualizando muy lentamente ({interval} minutos entre lecturas en lugar de ~10–20 segundos) mientras el eBUS está activo. Si utilizas el Add-on de Home Assistant eBUSd (LukasGrebe/ha-addons), esto ocurre habitualmente cuando la opción **\"Seed HA MQTT integration config (only needed once)\"** está activada (`seed_mqtt_cfg: true`), la cual inyecta una configuración obsoleta que sondea más de 160 registros cada 16 minutos saturando el bus. (Si usas ebusd de forma independiente o en Docker sin este add-on, este ajuste no aplica; revisa los tiempos de sondeo de tu daemon). Por favor: (1) Ve a **Ajustes → Complementos → eBUSd → Configuración** y desactiva **Seed HA MQTT integration config**, (2) Verifica que `--mqttjson` esté presente en `commandline_options`, y (3) Reinicia el add-on. Esta advertencia desaparecerá automáticamente en cuanto se restablezca la telemetría frecuente."
+    },
+    "ebusd_external_sweep": {
+      "title": "Detectado barrido externo en eBUSd ({source})",
+      "description": "Se ha detectado un barrido de sondeo externo (`{source}`) consultando registros `r;u` que esta integración no utiliza ({registers}). En el Add-on eBUSd de Home Assistant (LukasGrebe/ha-addons), esto ocurre cuando está activado **\"Seed HA MQTT integration config (only needed once)\"** (`seed_mqtt_cfg: true`), que inyecta `mqtt-hassio.cfg` con `filter-seen = 5` y barre todo el bus periódicamente; también puede deberse a un cliente o script externo enviando `/get` por MQTT. Además de saturar el bus, sondear definiciones no pasivas en CSV antiguos puede provocar acciones no deseadas en los módulos hidráulicos. Por favor: (1) Desactiva **Seed HA MQTT integration config** (`seed_mqtt_cfg: false`) en **Ajustes → Complementos → eBUSd → Configuración**, (2) Mantén `--mqttjson` en `commandline_options` y detén cualquier poller externo, y (3) Reinicia eBUSd. Este aviso desaparecerá automáticamente cuando cesen los barridos."
+    }
+  },
+  "entity": {
+    "climate": {
+      "zone_1_climate": {
+        "name": "Climatización Zona 1",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "comfort": "Programado (Confort)",
+              "manual": "Manual continuo",
+              "eco": "Eco (Reducción nocturna)",
+              "boost": "Anulación rápida (Quick Veto)",
+              "away": "Ausencia (Vacaciones)",
+              "ventilation": "Ventilación intensiva (30 min)"
+            }
+          }
+        }
+      },
+      "zone_2_climate": {
+        "name": "Climatización Zona 2",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "comfort": "Programado (Confort)",
+              "manual": "Manual continuo",
+              "eco": "Eco (Reducción nocturna)",
+              "boost": "Anulación rápida (Quick Veto)",
+              "away": "Ausencia (Vacaciones)",
+              "ventilation": "Ventilación intensiva (30 min)"
+            }
+          }
+        }
+      },
+      "zone_3_climate": {
+        "name": "Climatización Zona 3",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "comfort": "Programado (Confort)",
+              "manual": "Manual continuo",
+              "eco": "Eco (Reducción nocturna)",
+              "boost": "Anulación rápida (Quick Veto)",
+              "away": "Ausencia (Vacaciones)",
+              "ventilation": "Ventilación intensiva (30 min)"
+            }
+          }
+        }
+      }
+    },
+    "water_heater": {
+      "dhw_water_heater": {
+        "name": "Agua Caliente Sanitaria (ACS)",
+        "state": {
+          "off": "Apagado",
+          "eco": "Programación horaria",
+          "performance": "Continuo (24h)",
+          "boost": "Boost"
+        },
+        "state_attributes": {
+          "operation_mode": {
+            "state": {
+              "off": "Apagado",
+              "eco": "Programación horaria",
+              "performance": "Continuo (24h)",
+              "boost": "Boost"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "hc1_heat_curve": {
+        "name": "Curva de calefacción Circuito 1"
+      },
+      "hc1_excess_temp": {
+        "name": "Sobretemperatura de impulsión Circuito 1 (ExcessTemp)"
+      },
+      "hc1_min_flow_temp_desired": {
+        "name": "Temperatura mínima de impulsión calefacción"
+      },
+      "hc1_max_flow_temp_desired": {
+        "name": "Temperatura máxima de impulsión calefacción"
+      },
+      "hc1_summer_temp_limit": {
+        "name": "Límite de desconexión verano (Temp. exterior)"
+      },
+      "cooling_flow_temp_desired_min": {
+        "name": "Temperatura mínima de impulsión refrigeración"
+      },
+      "emergency_flow_temp_desired": {
+        "name": "Temperatura de impulsión en modo emergencia"
+      },
+      "z1_night_temp": {
+        "name": "Consigna reducción nocturna Zona 1 (Noche)"
+      },
+      "z1_manual_temp": {
+        "name": "Consigna manual calefacción Zona 1"
+      },
+      "z1_quick_veto_temp": {
+        "name": "Consigna temporal Quick Veto Zona 1"
+      },
+      "z1_quick_veto_duration": {
+        "name": "Duración temporal Quick Veto Zona 1"
+      },
+      "z1_quick_veto_boost_delta": {
+        "name": "Incremento de temperatura Quick Veto Zona 1"
+      },
+      "z1_cooling_quick_veto_boost_delta": {
+        "name": "Reducción de temperatura Quick Veto Refrigeración Zona 1"
+      },
+      "z1_cooling_temp_time_controlled": {
+        "name": "Consigna refrigeración tiempo-controlada (Reducción)"
+      },
+      "z1_cooling_temp_manual": {
+        "name": "Consigna refrigeración manual Zona 1"
+      },
+      "holiday_temp": {
+        "name": "Consigna de temperatura en modo ausencia"
+      },
+      "hwc_temp_desired": {
+        "name": "Consigna de temperatura ACS"
+      },
+      "hwc_max_flow_temp_desired": {
+        "name": "Temperatura máxima de impulsión ACS"
+      },
+      "bivalence_point_hc": {
+        "name": "Punto de bivalencia calefacción"
+      },
+      "bivalence_point_hwc": {
+        "name": "Punto de bivalencia ACS"
+      },
+      "alternative_point": {
+        "name": "Punto alternativo de temperatura exterior"
+      },
+      "cylinder_charge_hyst": {
+        "name": "Histéresis de carga del acumulador ACS"
+      },
+      "cylinder_charge_offset": {
+        "name": "Offset de carga del acumulador ACS"
+      },
+      "max_cylinder_charge_time": {
+        "name": "Tiempo máximo de carga de ACS"
+      },
+      "hwc_lock_time": {
+        "name": "Tiempo de bloqueo de ACS"
+      },
+      "buffer_charge_offset": {
+        "name": "Offset del depósito de inercia"
+      },
+      "max_room_humidity": {
+        "name": "Humedad ambiente máxima permitida"
+      },
+      "compressor_silent_operation_level": {
+        "name": "Nivel de modo silencioso del compresor"
+      },
+      "hc1_dew_point_offset": {
+        "name": "Offset del punto de rocío (Circuito 1)"
+      },
+      "cooling_outside_temp_threshold": {
+        "name": "Umbral exterior de refrigeración"
+      },
+      "offset_outside_temp": {
+        "name": "Offset de calibración sonda exterior"
+      },
+      "continuous_heating_threshold": {
+        "name": "Umbral exterior de calefacción continua"
+      },
+      "frost_override_time": {
+        "name": "Retardo de protección antihielo"
+      },
+      "hc2_heat_curve": {
+        "name": "Curva de calefacción Circuito 2"
+      },
+      "hc2_excess_temp": {
+        "name": "Sobretemperatura de impulsión Circuito 2 (ExcessTemp)"
+      },
+      "hc2_min_flow_temp_desired": {
+        "name": "Temperatura mínima de impulsión calefacción (Circuito 2)"
+      },
+      "hc2_max_flow_temp_desired": {
+        "name": "Temperatura máxima de impulsión calefacción (Circuito 2)"
+      },
+      "hc2_summer_temp_limit": {
+        "name": "Límite de desconexión verano (Temp. exterior) (Circuito 2)"
+      },
+      "hc2_cooling_flow_temp_desired_min": {
+        "name": "Temperatura mínima de impulsión refrigeración (Circuito 2)"
+      },
+      "hc2_dew_point_offset": {
+        "name": "Offset del punto de rocío (Circuito 2)"
+      },
+      "z2_night_temp": {
+        "name": "Consigna reducción nocturna Zona 2 (Noche)"
+      },
+      "z2_manual_temp": {
+        "name": "Consigna manual calefacción Zona 2"
+      },
+      "z2_quick_veto_temp": {
+        "name": "Consigna temporal Quick Veto Zona 2"
+      },
+      "z2_quick_veto_duration": {
+        "name": "Duración temporal Quick Veto Zona 2"
+      },
+      "z2_cooling_temp_time_controlled": {
+        "name": "Consigna refrigeración tiempo-controlada (Reducción) (Zona 2)"
+      },
+      "z2_cooling_temp_manual": {
+        "name": "Consigna refrigeración manual Zona 2"
+      },
+      "hc3_heat_curve": {
+        "name": "Curva de calefacción Circuito 3"
+      },
+      "hc3_excess_temp": {
+        "name": "Sobretemperatura de impulsión Circuito 3 (ExcessTemp)"
+      },
+      "hc3_min_flow_temp_desired": {
+        "name": "Temperatura mínima de impulsión calefacción (Circuito 3)"
+      },
+      "hc3_max_flow_temp_desired": {
+        "name": "Temperatura máxima de impulsión calefacción (Circuito 3)"
+      },
+      "hc3_summer_temp_limit": {
+        "name": "Límite de desconexión verano (Temp. exterior) (Circuito 3)"
+      },
+      "hc3_cooling_flow_temp_desired_min": {
+        "name": "Temperatura mínima de impulsión refrigeración (Circuito 3)"
+      },
+      "hc3_dew_point_offset": {
+        "name": "Offset del punto de rocío (Circuito 3)"
+      },
+      "z3_night_temp": {
+        "name": "Consigna reducción nocturna Zona 3 (Noche)"
+      },
+      "z3_manual_temp": {
+        "name": "Consigna manual calefacción Zona 3"
+      },
+      "z3_quick_veto_temp": {
+        "name": "Consigna temporal Quick Veto Zona 3"
+      },
+      "z3_quick_veto_duration": {
+        "name": "Duración temporal Quick Veto Zona 3"
+      },
+      "z3_cooling_temp_time_controlled": {
+        "name": "Consigna refrigeración tiempo-controlada (Reducción) (Zona 3)"
+      },
+      "z3_cooling_temp_manual": {
+        "name": "Consigna refrigeración manual Zona 3"
+      }
+    },
+    "select": {
+      "z1_op_mode": {
+        "name": "Modo de operación Calefacción Zona 1",
+        "state": {
+          "off": "Apagado",
+          "auto": "Programación horaria (Auto)",
+          "day": "Manual continuo (Día)",
+          "night": "Reducción nocturna (Noche)"
+        }
+      },
+      "z1_op_mode_cooling": {
+        "name": "Modo de operación Refrigeración Zona 1",
+        "state": {
+          "off": "Apagado",
+          "auto": "Programación horaria (Auto)",
+          "day": "Manual continuo (Día)",
+          "night": "Reducido (Noche / Eco)"
+        }
+      },
+      "hwc_op_mode": {
+        "name": "Modo de operación ACS",
+        "state": {
+          "off": "Apagado",
+          "auto": "Programación horaria (Auto)",
+          "day": "Continuo (24h)",
+          "night": "Reducción nocturna (Noche)"
+        }
+      },
+      "hc1_auto_off_mode": {
+        "name": "Modo de reducción nocturna Circuito 1",
+        "state": {
+          "eco": "Eco (Desconexión)",
+          "night": "Normal (Reducción nocturna)"
+        }
+      },
+      "hc1_room_temp_switch_on": {
+        "name": "Control por temperatura ambiente Circuito 1",
+        "state": {
+          "off": "Inactivo (Solo curva climática)",
+          "modulating": "Activo (Modulación)",
+          "thermostat": "Ampliado (Termostato con corte)"
+        }
+      },
+      "hwc_legionella_day": {
+        "name": "Día de protección antilegionela",
+        "state": {
+          "off": "Desactivado",
+          "monday": "Lunes",
+          "tuesday": "Martes",
+          "wednesday": "Miércoles",
+          "thursday": "Jueves",
+          "friday": "Viernes",
+          "saturday": "Sábado",
+          "sunday": "Domingo"
+        }
+      },
+      "hwc_operating_mode": {
+        "name": "Modo de carga ACS",
+        "state": {
+          "eco": "Eco",
+          "normal": "Normal",
+          "balance": "Equilibrado"
+        }
+      },
+      "z2_op_mode": {
+        "name": "Modo de operación Calefacción Zona 2",
+        "state": {
+          "off": "Apagado",
+          "auto": "Programación horaria (Auto)",
+          "day": "Manual continuo (Día)",
+          "night": "Reducción nocturna (Noche)"
+        }
+      },
+      "z2_op_mode_cooling": {
+        "name": "Modo de operación Refrigeración Zona 2",
+        "state": {
+          "off": "Apagado",
+          "auto": "Programación horaria (Auto)",
+          "day": "Manual continuo (Día)",
+          "night": "Reducido (Noche / Eco)"
+        }
+      },
+      "hc2_auto_off_mode": {
+        "name": "Modo de reducción nocturna Circuito 2",
+        "state": {
+          "eco": "Eco (Desconexión)",
+          "night": "Normal (Reducción nocturna)"
+        }
+      },
+      "hc2_room_temp_switch_on": {
+        "name": "Control por temperatura ambiente Circuito 2",
+        "state": {
+          "off": "Inactivo (Solo curva climática)",
+          "modulating": "Activo (Modulación)",
+          "thermostat": "Ampliado (Termostato con corte)"
+        }
+      },
+      "z3_op_mode": {
+        "name": "Modo de operación Calefacción Zona 3",
+        "state": {
+          "off": "Apagado",
+          "auto": "Programación horaria (Auto)",
+          "day": "Manual continuo (Día)",
+          "night": "Reducción nocturna (Noche)"
+        }
+      },
+      "z3_op_mode_cooling": {
+        "name": "Modo de operación Refrigeración Zona 3",
+        "state": {
+          "off": "Apagado",
+          "auto": "Programación horaria (Auto)",
+          "day": "Manual continuo (Día)",
+          "night": "Reducido (Noche / Eco)"
+        }
+      },
+      "hc3_auto_off_mode": {
+        "name": "Modo de reducción nocturna Circuito 3",
+        "state": {
+          "eco": "Eco (Desconexión)",
+          "night": "Normal (Reducción nocturna)"
+        }
+      },
+      "hc3_room_temp_switch_on": {
+        "name": "Control por temperatura ambiente Circuito 3",
+        "state": {
+          "off": "Inactivo (Solo curva climática)",
+          "modulating": "Activo (Modulación)",
+          "thermostat": "Ampliado (Termostato con corte)"
+        }
+      }
+    },
+    "switch": {
+      "dhw_boost_switch": {
+        "name": "ACS Puntual (Boost)"
+      },
+      "cooling_season_authorization": {
+        "name": "Autorización temporada de frío (Cerrojo 1)"
+      },
+      "holiday_mode_switch": {
+        "name": "Modo Ausencia"
+      },
+      "ventilation_boost_switch": {
+        "name": "Ventilación intensiva (30 min)"
+      },
+      "adapt_heat_curve": {
+        "name": "Curva de calefacción adaptativa"
+      },
+      "hwc_parallel_loading": {
+        "name": "Carga paralela de ACS y calefacción"
+      },
+      "global_system_off": {
+        "name": "Apagado global del sistema (Instalador)"
+      },
+      "dew_point_monitoring": {
+        "name": "Vigilancia del punto de rocío"
+      },
+      "hc1_cooling_enabled": {
+        "name": "Refrigeración habilitada (Circuito 1)"
+      },
+      "hc2_dew_point_monitoring": {
+        "name": "Vigilancia del punto de rocío (Circuito 2)"
+      },
+      "hc2_cooling_enabled": {
+        "name": "Refrigeración habilitada (Circuito 2)"
+      },
+      "hc3_dew_point_monitoring": {
+        "name": "Vigilancia del punto de rocío (Circuito 3)"
+      },
+      "hc3_cooling_enabled": {
+        "name": "Refrigeración habilitada (Circuito 3)"
+      }
+    },
+    "datetime": {
+      "holiday_start_datetime": {
+        "name": "Fecha y hora de inicio del modo ausencia"
+      },
+      "holiday_end_datetime": {
+        "name": "Fecha y hora de fin del modo ausencia"
+      },
+      "cooling_start_datetime": {
+        "name": "Fecha de inicio de refrigeración"
+      },
+      "cooling_end_datetime": {
+        "name": "Fecha de fin de refrigeración"
+      }
+    },
+    "time": {
+      "hwc_legionella_time": {
+        "name": "Hora de protección antilegionela"
+      }
+    },
+    "calendar": {
+      "z1_schedule_calendar": {
+        "name": "Calendario Calefacción Zona 1"
+      },
+      "hwc_schedule_calendar": {
+        "name": "Calendario ACS"
+      },
+      "cooling_schedule_calendar": {
+        "name": "Calendario Refrigeración Zona 1"
+      },
+      "circulation_schedule_calendar": {
+        "name": "Calendario Circulación ACS"
+      },
+      "silent_mode_schedule_calendar": {
+        "name": "Calendario Modo Silencioso"
+      },
+      "z2_schedule_calendar": {
+        "name": "Calendario Calefacción Zona 2"
+      },
+      "z2_cooling_schedule_calendar": {
+        "name": "Calendario Refrigeración Zona 2"
+      },
+      "z3_schedule_calendar": {
+        "name": "Calendario Calefacción Zona 3"
+      },
+      "z3_cooling_schedule_calendar": {
+        "name": "Calendario Refrigeración Zona 3"
+      }
+    },
+    "binary_sensor": {
+      "compressor_active": {
+        "name": "Compresor en marcha"
+      },
+      "primary_circulation_pump": {
+        "name": "Bomba de circulación primaria"
+      },
+      "defrost_active": {
+        "name": "Desescarche activo (Defrost)"
+      },
+      "energy_integration_active": {
+        "name": "Integración de energía activa"
+      },
+      "z1_heating_demand": {
+        "name": "Demanda de calor Zona 1"
+      },
+      "cooling_release_status": {
+        "name": "Autorización de refrigeración (Hardware / Cerrojo 1)"
+      },
+      "broadcast_cooling_active": {
+        "name": "Ciclo de refrigeración activo (Broadcast)"
+      },
+      "ebusd_signal": {
+        "name": "Señal del bus eBUS"
+      },
+      "ebusd_running": {
+        "name": "Estado del servicio ebusd"
+      },
+      "ebus_bus_problem": {
+        "name": "Problema de comunicación eBUS"
+      },
+      "maintenance_due": {
+        "name": "Mantenimiento pendiente"
+      },
+      "four_way_valve": {
+        "name": "Válvula inversora de 4 vías"
+      },
+      "high_pressure_cutout": {
+        "name": "Corte por alta presión"
+      },
+      "app_session_status": {
+        "name": "Conexión del gateway de internet"
+      },
+      "z1_time_slot_active": {
+        "name": "Franja horaria de calefacción Zona 1 activa"
+      },
+      "z1_cooling_time_slot_active": {
+        "name": "Franja horaria de refrigeración Zona 1 activa"
+      },
+      "active_fault": {
+        "name": "Fallo activo del sistema"
+      },
+      "system_health_alert": {
+        "name": "Alerta de salud del sistema"
+      },
+      "vr70_mc1_pump": {
+        "name": "VR 70 Bomba Circuito Mezclador 1"
+      },
+      "vr70_mc2_pump": {
+        "name": "VR 70 Bomba Circuito Mezclador 2"
+      },
+      "solar_pump": {
+        "name": "Bomba Solar"
+      },
+      "hc2_pump_status": {
+        "name": "Estado bomba Circuito 2"
+      },
+      "z2_heating_demand": {
+        "name": "Demanda de calor Zona 2"
+      },
+      "z2_time_slot_active": {
+        "name": "Franja horaria de calefacción Zona 2 activa"
+      },
+      "z2_cooling_time_slot_active": {
+        "name": "Franja horaria de refrigeración Zona 2 activa"
+      },
+      "hc3_pump_status": {
+        "name": "Estado bomba Circuito 3"
+      },
+      "z3_heating_demand": {
+        "name": "Demanda de calor Zona 3"
+      },
+      "z3_time_slot_active": {
+        "name": "Franja horaria de calefacción Zona 3 activa"
+      },
+      "z3_cooling_time_slot_active": {
+        "name": "Franja horaria de refrigeración Zona 3 activa"
+      },
+      "vr71_mc1_pump": {
+        "name": "VR 71 Bomba Circuito Mezclador 1"
+      },
+      "vr71_mc2_pump": {
+        "name": "VR 71 Bomba Circuito Mezclador 2"
+      },
+      "vr71_mc3_pump": {
+        "name": "VR 71 Bomba Circuito Mezclador 3"
+      }
+    },
+    "sensor": {
+      "hmu_status_code": {
+        "name": "Estado operativo unidad exterior (Live Monitor)",
+        "state": {
+          "frost_protect": "Protección antihielo activa (S.34)",
+          "standby": "En reposo (Standby S.100)",
+          "heat_compressor_shutdown": "Calefacción: Compresor apagándose (S.101)",
+          "heat_compressor_blocked": "Calefacción: Compresor bloqueado (S.102)",
+          "heat_prerun": "Calefacción: Pre-circulación (S.103)",
+          "heat_compressor_active": "Calefacción: Compresor activo (S.104)",
+          "heat_overrun": "Calefacción: Post-circulación (S.107)",
+          "cool_compressor_shutdown": "Refrigeración: Compresor apagándose (S.111)",
+          "cool_compressor_blocked": "Refrigeración: Compresor bloqueado (S.112)",
+          "cool_prerun": "Refrigeración: Pre-circulación (S.113)",
+          "cool_compressor_active": "Refrigeración: Compresor activo (S.114)",
+          "cool_overrun": "Refrigeración: Post-circulación (S.117)",
+          "heat_immersion_heater_active": "Calefacción: Apoyo eléctrico activo (S.125)",
+          "heat_immersion_active": "Calefacción: Apoyo eléctrico activo (S.125)",
+          "hwc_compressor_blocked": "ACS: Compresor bloqueado (S.132)",
+          "hwc_prerun": "ACS: Pre-circulación (S.133)",
+          "hwc_compressor_active": "ACS: Compresor activo (S.134)",
+          "hwc_immersion_heater_active": "ACS: Apoyo eléctrico activo (S.135)",
+          "hwc_immersion_active": "ACS: Apoyo eléctrico activo (S.135)",
+          "hwc_overrun": "ACS: Post-circulación (S.137)",
+          "heat_immersion_heater_shutdown": "Calefacción: Apoyo eléctrico apagándose (S.141)",
+          "heat_immersion_heater_blocked": "Calefacción: Apoyo eléctrico bloqueado (S.142)",
+          "hwc_immersion_heater_shutdown": "ACS: Apoyo eléctrico apagándose (S.151)",
+          "hwc_immersion_heater_blocked": "ACS: Apoyo eléctrico bloqueado (S.152)",
+          "air_purging_program_active": "Programa de purgado de aire activo (S.202)",
+          "compressor_oil_heating_active": "Calentamiento de cárter del compresor (S.240)",
+          "fan1_blocked": "Ventilador 1 bloqueado (S.252)",
+          "fan1_airinlet_too_high": "Temperatura entrada aire excesiva (S.255)",
+          "fan1_airinlet_too_low": "Temperatura entrada aire demasiado baja (S.256)",
+          "fan2_blocked": "Ventilador 2 bloqueado (S.260)",
+          "building_circuit_head_limit_active": "Límite de altura manométrica residual activo (S.272)",
+          "building_circuit_flow_too_low": "Caudal primario demasiado bajo (S.275)",
+          "building_circuit_pump_fault": "Fallo en bomba circuito edificio (S.277)",
+          "frequency_converter_fault_compressor": "Fallo variador de frecuencia compresor (S.280)",
+          "frequency_converter_fault_mains_voltage": "Fallo tensión de red en variador (S.281)",
+          "frequency_converter_fault_overheating": "Sobrecalentamiento variador de frecuencia (S.282)",
+          "deicing_time_too_long": "Tiempo de desescarche excedido (S.283)",
+          "deicing_flow_temp_too_low": "Temp. impulsión baja en desescarche (S.284)",
+          "compressor_outlet_temp_too_high": "Temp. descarga compresor demasiado alta (S.285)",
+          "hot_gas_temp_switch_open": "Presostato/termostato gas caliente abierto (S.286)",
+          "fan1_wind": "Viento fuerte en ventilador 1 (S.287)",
+          "fan2_wind": "Viento fuerte en ventilador 2 (S.288)",
+          "current_limt_active": "Limitación de corriente activa (S.289)",
+          "high_pressure_switch_open": "Presostato de alta presión abierto (S.302)",
+          "compressor_outlet_temp_too_high_1": "Límite temp. descarga compresor (S.303)",
+          "evaporation_temp_too_low": "Temperatura de evaporación demasiado baja (S.304)",
+          "condensation_temp_too_low": "Temperatura de condensación demasiado baja (S.305)",
+          "evaporation_temp_too_high": "Temperatura de evaporación demasiado alta (S.306)",
+          "condensation_temp_too_high": "Temperatura de condensación demasiado alta (S.308)",
+          "building_circuit_return_temp_too_low": "Temperatura de retorno demasiado baja (S.312)",
+          "building_circuit_return_temp_too_high": "Temperatura de retorno demasiado alta (S.314)",
+          "immersion_heater_flow_temp_too_high": "Temp. impulsión apoyo eléctrico excesiva (S.351)",
+          "deicing_active": "Desescarche activo (S.516)",
+          "deicing": "Desescarche activo (S.516)",
+          "frequency_converter_fault": "Avería en variador de frecuencia (S.575)",
+          "connection_fault_frequency_converter": "Error comunicación con variador (S.581)",
+          "four_port_valve_position_fault": "Advertencia posición válvula de 4 vías (S.590)"
+        }
+      },
+      "hmu_current_error": {
+        "name": "Diagnóstico de errores activos"
+      },
+      "electric_power_consumption": {
+        "name": "Potencia eléctrica instantánea"
+      },
+      "calculated_thermal_power": {
+        "name": "Potencia térmica instantánea (Calculada)"
+      },
+      "calculated_delta_t": {
+        "name": "Salto térmico primario (ΔT)"
+      },
+      "calculated_live_cop": {
+        "name": "COP / EER instantáneo en vivo"
+      },
+      "calculated_hc_cop": {
+        "name": "COP histórico calefacción"
+      },
+      "calculated_hwc_cop": {
+        "name": "COP histórico ACS"
+      },
+      "calculated_cool_eer": {
+        "name": "EER histórico refrigeración"
+      },
+      "calculated_global_efficiency": {
+        "name": "Rendimiento histórico global (COP/EER)"
+      },
+      "calculated_system_total_energy": {
+        "name": "Consumo eléctrico total aerotermia"
+      },
+      "calculated_heating_total_energy": {
+        "name": "Consumo eléctrico total calefacción"
+      },
+      "calculated_dhw_total_energy": {
+        "name": "Consumo eléctrico total ACS"
+      },
+      "primary_flow_rate": {
+        "name": "Caudal volumétrico circuito primario"
+      },
+      "refrigerant_high_pressure": {
+        "name": "Alta presión circuito frigorífico R290"
+      },
+      "flow_temp_precision": {
+        "name": "Temperatura de impulsión primaria (Alta precisión)"
+      },
+      "return_temp_precision": {
+        "name": "Temperatura de retorno primario (Alta precisión)"
+      },
+      "air_inlet_temp": {
+        "name": "Temperatura de entrada de aire exterior"
+      },
+      "compressor_inlet_temp": {
+        "name": "Temperatura de aspiración del compresor"
+      },
+      "compressor_outlet_temp": {
+        "name": "Temperatura de descarga del compresor (Gas caliente)"
+      },
+      "eev_outlet_temp": {
+        "name": "Temperatura salida válvula de expansión (EEV)"
+      },
+      "condenser_out_temp": {
+        "name": "Temperatura salida del condensador"
+      },
+      "building_cpump_power": {
+        "name": "Potencia de la bomba del circuito"
+      },
+      "compressor_speed_rps": {
+        "name": "Frecuencia de giro del compresor (RPS)"
+      },
+      "compressor_modulation": {
+        "name": "Modulación del compresor"
+      },
+      "fan1_speed": {
+        "name": "Velocidad ventilador 1"
+      },
+      "fan2_speed": {
+        "name": "Velocidad ventilador 2"
+      },
+      "eev_position_abs": {
+        "name": "Posición absoluta válvula de expansión (EEV)"
+      },
+      "setmode_flow_temp_desired": {
+        "name": "Consigna de impulsión solicitada a bomba (SetMode)"
+      },
+      "setmode_hc_mode": {
+        "name": "Modo solicitado por regulador a bomba (SetMode)",
+        "state": {
+          "auto": "Automático",
+          "off": "En espera (Apagado)",
+          "heat": "Calefacción",
+          "water": "Agua Caliente Sanitaria (ACS)"
+        }
+      },
+      "energy_electric_cool": {
+        "name": "Consumo eléctrico total refrigeración"
+      },
+      "energy_thermal_hc": {
+        "name": "Energía térmica total calefacción"
+      },
+      "energy_thermal_hwc": {
+        "name": "Energía térmica total ACS"
+      },
+      "energy_thermal_cool": {
+        "name": "Energía térmica total refrigeración"
+      },
+      "energy_env_yield_hc": {
+        "name": "Energía ambiental captada calefacción"
+      },
+      "energy_env_yield_hwc": {
+        "name": "Energía ambiental captada ACS"
+      },
+      "energy_electric_hc_outdoor": {
+        "name": "Consumo eléctrico calefacción (Unidad exterior)"
+      },
+      "energy_electric_hwc_outdoor": {
+        "name": "Consumo eléctrico ACS (Unidad exterior)"
+      },
+      "stats_hmu_hours": {
+        "name": "Horas de funcionamiento unidad exterior"
+      },
+      "stats_compressor_hours": {
+        "name": "Horas de funcionamiento del compresor"
+      },
+      "stats_compressor_starts": {
+        "name": "Arranques acumulados del compresor"
+      },
+      "stats_hc_hours": {
+        "name": "Horas de funcionamiento en calefacción"
+      },
+      "stats_hc_starts": {
+        "name": "Conmutaciones resistencia auxiliar (D.074)"
+      },
+      "stats_hwc_hours": {
+        "name": "Horas de funcionamiento en ACS"
+      },
+      "stats_cooling_hours": {
+        "name": "Horas de funcionamiento en refrigeración"
+      },
+      "stats_hwc_valve_switches": {
+        "name": "Conmutaciones válvula 3 vías ACS"
+      },
+      "stats_building_cpump_hours": {
+        "name": "Horas de funcionamiento bomba primaria"
+      },
+      "stats_building_cpump_starts": {
+        "name": "Arranques acumulados bomba primaria"
+      },
+      "stats_4port_valve_hours": {
+        "name": "Horas de funcionamiento válvula 4 vías (Refrigeración / Desescarche)"
+      },
+      "stats_4port_valve_switches": {
+        "name": "Conmutaciones válvula 4 vías (Refrigeración / Desescarche)"
+      },
+      "stats_fan1_hours": {
+        "name": "Horas de funcionamiento ventilador 1"
+      },
+      "stats_fan1_starts": {
+        "name": "Arranques acumulados ventilador 1"
+      },
+      "stats_fan2_hours": {
+        "name": "Horas de funcionamiento ventilador 2"
+      },
+      "stats_fan2_starts": {
+        "name": "Arranques acumulados ventilador 2"
+      },
+      "stats_condensate_tray_heater_hours": {
+        "name": "Horas resistencia bandeja de condensados"
+      },
+      "stats_condensate_tray_heater_switches": {
+        "name": "Conmutaciones resistencia bandeja de condensados"
+      },
+      "system_operating_state": {
+        "name": "Estado operativo del sistema",
+        "state": {
+          "standby": "En reposo",
+          "heating": "Calefacción",
+          "cooling": "Refrigeración",
+          "dhw": "Agua Caliente Sanitaria (ACS)"
+        }
+      },
+      "controller_current_error": {
+        "name": "Diagnóstico de errores activos"
+      },
+      "water_pressure": {
+        "name": "Presión de agua del circuito"
+      },
+      "displayed_outside_temp": {
+        "name": "Temperatura exterior mostrada"
+      },
+      "outside_temp_avg": {
+        "name": "Temperatura exterior media (24h)"
+      },
+      "z1_room_temp": {
+        "name": "Temperatura ambiente Zona 1"
+      },
+      "z1_room_humidity": {
+        "name": "Humedad ambiente Zona 1"
+      },
+      "z1_actual_room_temp_desired": {
+        "name": "Consigna efectiva actual Zona 1"
+      },
+      "hc1_flow_temp": {
+        "name": "Temperatura de impulsión Circuito 1"
+      },
+      "hc1_actual_flow_temp_desired": {
+        "name": "Consigna de impulsión calculada Circuito 1"
+      },
+      "hwc_storage_temp": {
+        "name": "Temperatura depósito ACS (Sonda SP1)"
+      },
+      "hwc_flow_temp": {
+        "name": "Temperatura de impulsión ACS"
+      },
+      "system_flow_temp": {
+        "name": "Temperatura de impulsión del sistema"
+      },
+      "hc_storage_temp_top": {
+        "name": "Temperatura depósito de inercia (Superior)"
+      },
+      "hc_storage_temp_bottom": {
+        "name": "Temperatura depósito de inercia (Inferior)"
+      },
+      "hwc_storage_temp_top": {
+        "name": "Temperatura depósito ACS (Superior)"
+      },
+      "hwc_storage_temp_bottom": {
+        "name": "Temperatura depósito ACS (Inferior)"
+      },
+      "z1_status": {
+        "name": "Estado del circuito Zona 1",
+        "state": {
+          "auto": "Automático (Programado)",
+          "ventilation": "Ventilación",
+          "veto": "Anulación manual (Quick Veto)",
+          "holidayaway": "Vacaciones",
+          "load": "En carga",
+          "off": "Apagado"
+        }
+      },
+      "hwc_status": {
+        "name": "Estado del circuito de ACS",
+        "state": {
+          "auto": "En espera (Programado)",
+          "holidayaway": "Vacaciones",
+          "load": "Cargando depósito ACS",
+          "off": "Apagado"
+        }
+      },
+      "hc1_pump_status": {
+        "name": "Estado bomba Circuito 1"
+      },
+      "hydraulic_scheme": {
+        "name": "Código de esquema hidráulico"
+      },
+      "holiday_duration_remaining": {
+        "name": "Días restantes de ausencia"
+      },
+      "cooling_duration_remaining": {
+        "name": "Días restantes de refrigeración"
+      },
+      "quick_veto_remaining_time": {
+        "name": "Tiempo restante del veto rápido"
+      },
+      "ventilation_remaining_time": {
+        "name": "Tiempo restante de ventilación intensiva"
+      },
+      "bass3_energy_hc_this_month": {
+        "name": "Consumo calefacción este mes (Regulador)"
+      },
+      "bass3_energy_hc_last_month": {
+        "name": "Consumo calefacción mes pasado (Regulador)"
+      },
+      "bass3_energy_hc_total": {
+        "name": "Consumo calefacción total (Regulador)"
+      },
+      "bass3_energy_hc_this_year": {
+        "name": "Consumo calefacción este año"
+      },
+      "bass3_energy_hc_last_year": {
+        "name": "Consumo calefacción año pasado"
+      },
+      "bass3_energy_hwc_this_month": {
+        "name": "Consumo ACS este mes (Regulador)"
+      },
+      "bass3_energy_hwc_last_month": {
+        "name": "Consumo ACS mes pasado (Regulador)"
+      },
+      "bass3_energy_hwc_total": {
+        "name": "Consumo ACS total (Regulador)"
+      },
+      "bass3_energy_hwc_this_year": {
+        "name": "Consumo ACS este año"
+      },
+      "bass3_energy_hwc_last_year": {
+        "name": "Consumo ACS año pasado"
+      },
+      "bass3_energy_cooling_total": {
+        "name": "Consumo refrigeración total"
+      },
+      "bass3_energy_total": {
+        "name": "Consumo total de la instalación"
+      },
+      "bass3_energy_total_this_month": {
+        "name": "Consumo total este mes"
+      },
+      "bass3_energy_total_last_month": {
+        "name": "Consumo total mes pasado"
+      },
+      "bass3_energy_total_this_year": {
+        "name": "Consumo total este año"
+      },
+      "bass3_energy_total_last_year": {
+        "name": "Consumo total año pasado"
+      },
+      "bass3_yield_total": {
+        "name": "Rendimiento ambiental total"
+      },
+      "bass3_yield_this_month": {
+        "name": "Rendimiento ambiental este mes"
+      },
+      "bass3_yield_last_month": {
+        "name": "Rendimiento ambiental mes pasado"
+      },
+      "bass3_yield_this_year": {
+        "name": "Rendimiento ambiental este año"
+      },
+      "bass3_yield_last_year": {
+        "name": "Rendimiento ambiental año pasado"
+      },
+      "solar_yield_total": {
+        "name": "Rendimiento solar térmico acumulado"
+      },
+      "solar_collector_temp": {
+        "name": "Temperatura Colector Solar"
+      },
+      "solar_yield_temp": {
+        "name": "Temperatura Aporte Solar"
+      },
+      "solar_storage_temp_bottom": {
+        "name": "Temperatura Acumulador Solar (Inferior)"
+      },
+      "solar_storage_temp_top": {
+        "name": "Temperatura Acumulador Solar (Superior)"
+      },
+      "solar_pump_hours": {
+        "name": "Horas de Funcionamiento Bomba Solar"
+      },
+      "vwzio_secondary_circuit_status": {
+        "name": "Estado circuito secundario",
+        "state": {
+          "standby": "En reposo",
+          "heating": "Calefacción activa",
+          "cooling": "Refrigeración activa",
+          "dhw": "Agua Caliente Sanitaria (ACS)",
+          "overrun": "Postcirculación",
+          "venting": "Purga de aire"
+        }
+      },
+      "vwzio_secondary_circuit_hwc": {
+        "name": "Estado circuito secundario en ACS",
+        "state": {
+          "standby": "En reposo",
+          "dhw": "Carga de ACS activa"
+        }
+      },
+      "vwzio_current_error": {
+        "name": "Diagnóstico de errores activos"
+      },
+      "vwzio_electric_power": {
+        "name": "Potencia eléctrica instantánea"
+      },
+      "vwzio_energy_electric_hc": {
+        "name": "Consumo eléctrico calefacción (Módulo hidráulico)"
+      },
+      "vwzio_energy_electric_hwc": {
+        "name": "Consumo eléctrico ACS (Módulo hidráulico)"
+      },
+      "vwzio_energy_thermal_hc": {
+        "name": "Energía térmica calefacción (Módulo hidráulico)"
+      },
+      "vwzio_energy_thermal_hwc": {
+        "name": "Energía térmica ACS (Módulo hidráulico)"
+      },
+      "wireless_room_temp_dial": {
+        "name": "Consigna en selector (Dial) del termostato inalámbrico"
+      },
+      "wireless_room_target_temp": {
+        "name": "Consigna en termostato inalámbrico"
+      },
+      "broadcast_outside_temp": {
+        "name": "Temperatura exterior difundida (Broadcast)"
+      },
+      "broadcast_datetime": {
+        "name": "Fecha y hora del sistema eBUS (Broadcast)"
+      },
+      "z1_weekly_schedule_summary": {
+        "name": "Programación semanal Calefacción Zona 1"
+      },
+      "hwc_weekly_schedule_summary": {
+        "name": "Programación semanal ACS"
+      },
+      "cooling_weekly_schedule_summary": {
+        "name": "Programación semanal Refrigeración"
+      },
+      "circulation_weekly_schedule_summary": {
+        "name": "Programación semanal Recirculación"
+      },
+      "silent_mode_weekly_schedule_summary": {
+        "name": "Programación semanal de modo silencioso"
+      },
+      "ebusd_uptime": {
+        "name": "Tiempo activo de ebusd"
+      },
+      "ebusd_version": {
+        "name": "Versión del servicio ebusd"
+      },
+      "ebusd_scan_status": {
+        "name": "Estado de escaneo ebusd"
+      },
+      "ebusd_symbol_rate": {
+        "name": "Tasa de símbolos físicos eBUS"
+      },
+      "ebusd_reconnects": {
+        "name": "Contador de reconexiones del adaptador eBUS"
+      },
+      "ebusd_masters": {
+        "name": "Dispositivos maestros eBUS detectados"
+      },
+      "ebusd_arbitration_latency": {
+        "name": "Latencia de arbitraje eBUS"
+      },
+      "ebusd_symbol_latency": {
+        "name": "Latencia de símbolo eBUS"
+      },
+      "ebus_bus_health": {
+        "name": "Estado de salud del bus eBUS",
+        "state": {
+          "ok": "OK",
+          "tx_degraded": "Transmisión (TX) degradada",
+          "rx_stalled": "Recepción (RX) detenida",
+          "no_signal": "Sin señal",
+          "daemon_offline": "Servicio ebusd detenido"
+        }
+      },
+      "evaporation_temp": {
+        "name": "Temperatura de evaporación del refrigerante"
+      },
+      "condensation_temp": {
+        "name": "Temperatura de condensación del refrigerante"
+      },
+      "condensate_temp": {
+        "name": "Temperatura de salida de condensador líquido"
+      },
+      "superheat": {
+        "name": "Recalentamiento en aspiración (Superheat)"
+      },
+      "subcooling": {
+        "name": "Subenfriamiento del condensador (Subcooling)"
+      },
+      "energy_integral": {
+        "name": "Integral de energía del compresor"
+      },
+      "compressor_flow_temp_desired": {
+        "name": "Consigna de impulsión del compresor"
+      },
+      "heat_output_internal": {
+        "name": "Potencia térmica interna lado agua"
+      },
+      "stats_compressor_hc_hours": {
+        "name": "Horas de funcionamiento del compresor en calefacción"
+      },
+      "stats_compressor_hc_starts": {
+        "name": "Arranques del compresor en calefacción"
+      },
+      "stats_compressor_hwc_hours": {
+        "name": "Horas de funcionamiento del compresor en ACS"
+      },
+      "stats_compressor_hwc_starts": {
+        "name": "Arranques del compresor en ACS"
+      },
+      "stats_compressor_cool_hours": {
+        "name": "Horas de funcionamiento del compresor en refrigeración"
+      },
+      "stats_compressor_cool_starts": {
+        "name": "Arranques del compresor en refrigeración"
+      },
+      "vwzio_heater_energy": {
+        "name": "Consumo eléctrico de la resistencia de apoyo"
+      },
+      "vwzio_heater_flow_temp": {
+        "name": "Temperatura de impulsión de la resistencia de apoyo"
+      },
+      "stats_vwzio_heater_hc_hours": {
+        "name": "Horas de la resistencia de apoyo en calefacción"
+      },
+      "stats_vwzio_heater_hc_starts": {
+        "name": "Conmutaciones de la resistencia de apoyo en calefacción"
+      },
+      "stats_vwzio_heater_hwc_hours": {
+        "name": "Horas de la resistencia de apoyo en ACS"
+      },
+      "stats_vwzio_heater_hwc_starts": {
+        "name": "Conmutaciones de la resistencia de apoyo en ACS"
+      },
+      "ebusd_missing_csv_devices": {
+        "name": "Dispositivos eBUS con CSV pendiente"
+      },
+      "energy_env_yield_cool": {
+        "name": "Energía ambiental captada refrigeración"
+      },
+      "hc1_circuit_type": {
+        "name": "Tipo de circuito de calefacción 1",
+        "state": {
+          "inactive": "Inactivo",
+          "mixer": "Mezclador",
+          "fixed": "Consigna fija",
+          "hwc": "ACS",
+          "returnincr": "Elevación de retorno",
+          "pool": "Piscina"
+        }
+      },
+      "hc1_heat_curve_adaptation": {
+        "name": "Adaptación de curva de calefacción"
+      },
+      "hc1_mixer_movement": {
+        "name": "Movimiento mezcladora circuito 1"
+      },
+      "multi_relay_setting": {
+        "name": "Función del relé multifunción",
+        "state": {
+          "circulation": "Recirculación ACS",
+          "dryer": "Secado de solera",
+          "zone": "Bomba de zona",
+          "legiopump": "Bomba antilegionela"
+        }
+      },
+      "multi_input_setting": {
+        "name": "Función de la entrada multifunción",
+        "state": {
+          "off": "Desactivada",
+          "circulation": "Recirculación ACS",
+          "photovoltaic": "Fotovoltaica (SG Ready)",
+          "cooling": "Refrigeración"
+        }
+      },
+      "sg_ready_status": {
+        "name": "Estado SG Ready / EVU",
+        "state": {
+          "normal": "Funcionamiento normal (SG Ready 2)",
+          "pv_boost": "Recomendación Boost FV (SG Ready 3)",
+          "evu_lock": "Bloqueo eléctrico / EVU (SG Ready 1)",
+          "evu_lock_pv_boost": "Bloqueo EVU + Boost FV (SG Ready 4)"
+        }
+      },
+      "lpc_power_limit": {
+        "name": "Límite de potencia LPC (§14a EnWG)"
+      },
+      "lpc_nominal_max_power": {
+        "name": "Potencia nominal máx. LPC (§14a EnWG)"
+      },
+      "vr70_sensor_s1": {
+        "name": "VR 70 Sonda S1"
+      },
+      "vr70_sensor_s2": {
+        "name": "VR 70 Sonda S2"
+      },
+      "vr70_sensor_s3": {
+        "name": "VR 70 Sonda S3"
+      },
+      "vr70_sensor_s4": {
+        "name": "VR 70 Sonda S4"
+      },
+      "vr70_sensor_s5": {
+        "name": "VR 70 Sonda S5"
+      },
+      "vr70_sensor_s6": {
+        "name": "VR 70 Sonda S6"
+      },
+      "vr70_mc1_flow_temp_desired": {
+        "name": "VR 70 MC1 Consigna Impulsión"
+      },
+      "vr70_mc1_mixer_position": {
+        "name": "VR 70 MC1 Posición Mezcladora"
+      },
+      "vr70_mc2_flow_temp_desired": {
+        "name": "VR 70 MC2 Consigna Impulsión"
+      },
+      "vr70_mc2_mixer_position": {
+        "name": "VR 70 MC2 Posición Mezcladora"
+      },
+      "vr70_current_error": {
+        "name": "VR 70 Error Activo"
+      },
+      "building_pump_modulation": {
+        "name": "Modulación bomba primaria"
+      },
+      "hw_scop_hc_month": {
+        "name": "SCOP calefacción (mes, bomba)"
+      },
+      "hw_scop_hc_total": {
+        "name": "SCOP calefacción (total, bomba)"
+      },
+      "hw_scop_hwc_month": {
+        "name": "SCOP ACS (mes, bomba)"
+      },
+      "hw_scop_hwc_total": {
+        "name": "SCOP ACS (total, bomba)"
+      },
+      "maintenance_date": {
+        "name": "Fecha de próximo mantenimiento"
+      },
+      "backup_heater_power": {
+        "name": "Potencia resistencia de apoyo"
+      },
+      "z2_room_temp": {
+        "name": "Temperatura ambiente Zona 2"
+      },
+      "z2_room_humidity": {
+        "name": "Humedad ambiente Zona 2"
+      },
+      "z2_actual_room_temp_desired": {
+        "name": "Consigna efectiva actual Zona 2"
+      },
+      "hc2_flow_temp": {
+        "name": "Temperatura de impulsión Circuito 2"
+      },
+      "hc2_actual_flow_temp_desired": {
+        "name": "Consigna de impulsión calculada Circuito 2"
+      },
+      "z2_status": {
+        "name": "Estado del circuito Zona 2",
+        "state": {
+          "auto": "Automático (Programado)",
+          "ventilation": "Ventilación",
+          "veto": "Anulación manual (Quick Veto)",
+          "holidayaway": "Vacaciones",
+          "load": "En carga",
+          "off": "Apagado"
+        }
+      },
+      "hc2_circuit_type": {
+        "name": "Tipo de circuito de calefacción 2",
+        "state": {
+          "inactive": "Inactivo",
+          "mixer": "Mezclador",
+          "fixed": "Consigna fija",
+          "hwc": "ACS",
+          "returnincr": "Elevación de retorno",
+          "pool": "Piscina"
+        }
+      },
+      "hc2_status": {
+        "name": "Código de estado del circuito de calefacción 2"
+      },
+      "z2_room_zone_mapping": {
+        "name": "Asignación de sonda ambiente (Zona 2)",
+        "state": {
+          "none": "Ninguna",
+          "vrc700": "Regulador principal (VRC 720 / MiPro Sense)",
+          "vr91_1": "Mando remoto 1 (VR 92 / MiPro Sense R #1)",
+          "vr91_2": "Mando remoto 2 (VR 92 / MiPro Sense R #2)",
+          "vr91_3": "Mando remoto 3 (VR 92 / MiPro Sense R #3)"
+        }
+      },
+      "hc2_heat_curve_adaptation": {
+        "name": "Adaptación de curva de calefacción (Circuito 2)"
+      },
+      "hc2_mixer_movement": {
+        "name": "Movimiento mezcladora circuito 2"
+      },
+      "z2_quick_veto_remaining_time": {
+        "name": "Tiempo restante del veto rápido (Zona 2)"
+      },
+      "z2_weekly_schedule_summary": {
+        "name": "Programación semanal Calefacción Zona 2"
+      },
+      "z2_cooling_weekly_schedule_summary": {
+        "name": "Programación semanal Refrigeración (Zona 2)"
+      },
+      "z3_room_temp": {
+        "name": "Temperatura ambiente Zona 3"
+      },
+      "z3_room_humidity": {
+        "name": "Humedad ambiente Zona 3"
+      },
+      "z3_actual_room_temp_desired": {
+        "name": "Consigna efectiva actual Zona 3"
+      },
+      "hc3_flow_temp": {
+        "name": "Temperatura de impulsión Circuito 3"
+      },
+      "hc3_actual_flow_temp_desired": {
+        "name": "Consigna de impulsión calculada Circuito 3"
+      },
+      "z3_status": {
+        "name": "Estado del circuito Zona 3",
+        "state": {
+          "auto": "Automático (Programado)",
+          "ventilation": "Ventilación",
+          "veto": "Anulación manual (Quick Veto)",
+          "holidayaway": "Vacaciones",
+          "load": "En carga",
+          "off": "Apagado"
+        }
+      },
+      "hc3_circuit_type": {
+        "name": "Tipo de circuito de calefacción 3",
+        "state": {
+          "inactive": "Inactivo",
+          "mixer": "Mezclador",
+          "fixed": "Consigna fija",
+          "hwc": "ACS",
+          "returnincr": "Elevación de retorno",
+          "pool": "Piscina"
+        }
+      },
+      "hc3_status": {
+        "name": "Código de estado del circuito de calefacción 3"
+      },
+      "z3_room_zone_mapping": {
+        "name": "Asignación de sonda ambiente (Zona 3)",
+        "state": {
+          "none": "Ninguna",
+          "vrc700": "Regulador principal (VRC 720 / MiPro Sense)",
+          "vr91_1": "Mando remoto 1 (VR 92 / MiPro Sense R #1)",
+          "vr91_2": "Mando remoto 2 (VR 92 / MiPro Sense R #2)",
+          "vr91_3": "Mando remoto 3 (VR 92 / MiPro Sense R #3)"
+        }
+      },
+      "hc3_heat_curve_adaptation": {
+        "name": "Adaptación de curva de calefacción (Circuito 3)"
+      },
+      "hc3_mixer_movement": {
+        "name": "Movimiento mezcladora circuito 3"
+      },
+      "z3_quick_veto_remaining_time": {
+        "name": "Tiempo restante del veto rápido (Zona 3)"
+      },
+      "z3_weekly_schedule_summary": {
+        "name": "Programación semanal Calefacción Zona 3"
+      },
+      "z3_cooling_weekly_schedule_summary": {
+        "name": "Programación semanal Refrigeración (Zona 3)"
+      },
+      "vr71_sensor_s1": {
+        "name": "VR 71 Sonda S1"
+      },
+      "vr71_sensor_s2": {
+        "name": "VR 71 Sonda S2"
+      },
+      "vr71_sensor_s3": {
+        "name": "VR 71 Sonda S3"
+      },
+      "vr71_sensor_s4": {
+        "name": "VR 71 Sonda S4"
+      },
+      "vr71_sensor_s5": {
+        "name": "VR 71 Sonda S5"
+      },
+      "vr71_sensor_s6": {
+        "name": "VR 71 Sonda S6"
+      },
+      "vr71_sensor_s7": {
+        "name": "VR 71 Sonda S7"
+      },
+      "vr71_sensor_s8": {
+        "name": "VR 71 Sonda S8"
+      },
+      "vr71_sensor_s9": {
+        "name": "VR 71 Sonda S9"
+      },
+      "vr71_sensor_s10": {
+        "name": "VR 71 Sonda S10"
+      },
+      "vr71_sensor_s11": {
+        "name": "VR 71 Sonda S11"
+      },
+      "vr71_sensor_s12": {
+        "name": "VR 71 Sonda S12"
+      },
+      "vr71_sensor_sx": {
+        "name": "VR 71 Sonda SX"
+      },
+      "vr71_mc1_flow_temp_desired": {
+        "name": "VR 71 MC1 Consigna Impulsión"
+      },
+      "vr71_mc1_mixer_position": {
+        "name": "VR 71 MC1 Posición Mezcladora"
+      },
+      "vr71_mc2_flow_temp_desired": {
+        "name": "VR 71 MC2 Consigna Impulsión"
+      },
+      "vr71_mc2_mixer_position": {
+        "name": "VR 71 MC2 Posición Mezcladora"
+      },
+      "vr71_mc3_flow_temp_desired": {
+        "name": "VR 71 MC3 Consigna Impulsión"
+      },
+      "vr71_mc3_mixer_position": {
+        "name": "VR 71 MC3 Posición Mezcladora"
+      },
+      "vr71_current_error": {
+        "name": "VR 71 Error Activo"
+      }
+    },
+    "button": {
+      "ebusd_reload_csv": {
+        "name": "Recargar archivos CSV de eBUSd"
+      },
+      "ebusd_restart_scan": {
+        "name": "Reiniciar escaneo de dispositivos eBUS"
+      }
+    }
+  },
+  "services": {
+    "set_weekly_timer": {
+      "name": "Configurar programación horaria semanal (b5 55)",
+      "description": "Modifica o borra franjas horarias semanales en el regulador climático (15.bass3 / 15.basv3 / 15.ctlv2 / 15.ctlv3) para Calefacción Zona 1, Agua Caliente Sanitaria (ACS), Refrigeración, Recirculación o Modo silencioso. Permite configurar ranuras (1, 2, 3), borrar ranuras sueltas o limpiar el día entero.",
+      "fields": {
+        "circuit_type": {
+          "name": "Circuito",
+          "description": "Circuito de programación horaria a modificar: 'heating' (Calefacción), 'dhw' (ACS), 'cooling' (Refrigeración), 'circulation' (Recirculación) o 'silent' (Modo silencioso)."
+        },
+        "day": {
+          "name": "Día de la semana",
+          "description": "Día específico (ej. Lunes / Monday / Montag), Laborables (Weekdays), Fin de semana (Weekend) o Toda la semana (All). Acepta nombres en español, inglés y alemán."
+        },
+        "action": {
+          "name": "Acción",
+          "description": "Acción a realizar: 'set' para añadir o modificar franja, 'delete' para borrar una ranura específica desplazando las siguientes, o 'clear' para limpiar el día entero (0 ranuras activas)."
+        },
+        "slot": {
+          "name": "Ranura horaria (Slot)",
+          "description": "Número de ranura diaria (1, 2 o 3). Por defecto 1. Se ignora si la acción es 'clear'."
+        },
+        "start_time": {
+          "name": "Hora de inicio",
+          "description": "Hora de inicio de la franja en formato HH:MM (ej. 13:10). Obligatoria si la acción es 'set'."
+        },
+        "end_time": {
+          "name": "Hora de fin",
+          "description": "Hora de finalización de la franja en formato HH:MM (ej. 14:50, o 24:00 para todo el día). Obligatoria si la acción es 'set'."
+        },
+        "temp": {
+          "name": "Temperatura objetivo (Opcional)",
+          "description": "Consigna de temperatura en °C para esta franja. Aplica solo a 'heating', 'dhw' y 'cooling' (se ignora en 'circulation' y 'silent'). Si se omite, utiliza la consigna activa del circuito."
+        },
+        "reset_remaining": {
+          "name": "Sobrescribir y reiniciar franjas restantes",
+          "description": "Si se activa junto a la ranura 1, configura 1 única franja activa y resetea las ranuras 2 y 3 sin requerir telemetría previa de la línea eBUS."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "force_dhw_boost": {
+      "name": "Activar ACS Puntual Forzado Inteligente (Boost)",
+      "description": "Inicia una carga puntual del depósito de ACS (HwcSFMode = load) superando automáticamente la histéresis mediante elevación dinámica temporal de consigna (T_actual + histéresis + 1.5 °C) y restauración automática al finalizar.",
+      "fields": {
+        "boost_temp": {
+          "name": "Temperatura temporal de Boost (Opcional - Excedentes solares)",
+          "description": "Consigna temporal opcional en °C para este ciclo concreto (ej. 60 °C para excedentes solares). Si se omite, calcula automáticamente T_actual + histéresis + 1.5 °C."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "set_legionella_protection": {
+      "name": "Configurar programación de protección antilegionela",
+      "description": "Configura la programación semanal de desinfección térmica antilegionela en el controlador de climatización (15.bass3 / 15.basv3 / 15.ctlv2 / 15.ctlv3). Establece el día de la semana y la hora de ejecución objetivo.",
+      "fields": {
+        "day": {
+          "name": "Día de la semana",
+          "description": "Día de la semana para ejecutar la desinfección antilegionela ('off' o de lunes a domingo)."
+        },
+        "time": {
+          "name": "Hora de ejecución (Opcional)",
+          "description": "Hora programada en formato HH:MM (ej. 03:00 o 04:00). Por defecto es 04:00 si el día está activo."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "set_holiday_mode": {
+      "name": "Activar Modo Ausencia / Vacaciones",
+      "description": "Activa el Modo Ausencia en el regulador climático (15.bass3 / 15.basv3 / 15.ctlv2 / 15.ctlv3), suspendiendo la producción de ACS y reduciendo la consigna de calefacción a la temperatura de mantenimiento seleccionada durante una ventana temporal o indefinida.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatura de ausencia",
+          "description": "Consigna de temperatura en °C durante la ausencia (por defecto 15.0 °C)."
+        },
+        "start_date": {
+          "name": "Fecha de inicio (Opcional)",
+          "description": "Fecha de inicio de la ausencia en formato AAAA-MM-DD o DD/MM/AAAA. Por defecto, hoy."
+        },
+        "start_time": {
+          "name": "Hora de inicio (Opcional)",
+          "description": "Hora de inicio de la ausencia en formato HH:MM. Por defecto, hora actual."
+        },
+        "end_date": {
+          "name": "Fecha de fin (Opcional)",
+          "description": "Fecha de finalización de la ausencia. Si se omite, se establece de forma abierta/indefinida (hasta cancelación manual)."
+        },
+        "end_time": {
+          "name": "Hora de fin (Opcional)",
+          "description": "Hora de finalización en formato HH:MM (por defecto 23:59)."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "cancel_holiday_mode": {
+      "name": "Cancelar Modo Ausencia / Vacaciones",
+      "description": "Cancela de forma inmediata el Modo Ausencia en el regulador climático (15.bass3 / 15.basv3 / 15.ctlv2 / 15.ctlv3) y restablece el funcionamiento automático en calefacción y agua caliente sanitaria (ACS).",
+      "fields": {
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "quick_veto": {
+      "name": "Quick Veto / Boost Temporal (Zona 1)",
+      "description": "Activa un Quick Veto (Boost temporal) en Zona 1 (15.bass3 / 15.basv3 / 15.ctlv2 / 15.ctlv3) para forzar temporalmente una consigna durante un tiempo determinado. Aplica veto hardware en calefacción y veto sintético persistente en refrigeración.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatura objetivo (Opcional)",
+          "description": "Consigna deseada en °C durante el veto (10.0 a 30.0 °C en calefacción, 15.0 a 30.0 °C en refrigeración). Si se omite, aplica el incremento configurado."
+        },
+        "duration": {
+          "name": "Duración en horas (Opcional)",
+          "description": "Duración del veto en horas (0.5 a 12.0 horas). Si se omite, usa la duración de Quick Veto configurada (por defecto 3.0 horas)."
+        },
+        "zone": {
+          "name": "Zona de calefacción (Opcional)",
+          "description": "Zona de calefacción objetivo (1, 2 o 3). Por defecto Zona 1."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "cancel_quick_veto": {
+      "name": "Cancelar Quick Veto",
+      "description": "Cancela inmediatamente el Quick Veto activo (en calefacción o refrigeración) en Zona 1 (15.bass3 / 15.basv3 / 15.ctlv2 / 15.ctlv3) y restaura el modo de operación y consigna manual previos.",
+      "fields": {
+        "zone": {
+          "name": "Zona de calefacción (Opcional)",
+          "description": "Zona de calefacción objetivo (1, 2 o 3). Por defecto Zona 1."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "start_ventilation_boost": {
+      "name": "Iniciar Ventilación Intensiva",
+      "description": "Activa el refuerzo de ventilación intensiva (VentilationBoost = on) en el regulador climático (15.bass3 / 15.basv3 / 15.ctlv2 / 15.ctlv3), pausando la calefacción durante 30 minutos mientras mantiene activas la protección antihielo, el ACS y la circulación.",
+      "fields": {
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "cancel_ventilation_boost": {
+      "name": "Cancelar Ventilación Intensiva",
+      "description": "Cancela inmediatamente el refuerzo de ventilación intensiva activo (VentilationBoost = off) en el regulador climático (15.bass3 / 15.basv3 / 15.ctlv2 / 15.ctlv3) y reanuda el modo de funcionamiento anterior.",
+      "fields": {
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "dump_mqtt_values": {
+      "name": "Volcar valores MQTT (Diagnóstico)",
+      "description": "Vuelca el estado completo de la instalación y las variables MQTT recibidas de eBUSd en un formato estructurado para adjuntar en issues de GitHub o soporte técnico.",
+      "fields": {
+        "circuit": {
+          "name": "Circuito (Opcional)",
+          "description": "Filtra el volcado por un circuito específico (ej. '08', '15', 'hmu', 'bass3'). Si se omite, se vuelcan todos los circuitos activos."
+        },
+        "anonymize": {
+          "name": "Anonimizar números de serie (Recomendado)",
+          "description": "Enmascara automáticamente los números de serie largos de fabricación (28 caracteres) para que el volcado pueda compartirse de forma segura y privada en incidencias públicas de GitHub."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "record_topic_changes": {
+      "name": "Grabar cambios de tópicos MQTT (Diagnóstico en vivo)",
+      "description": "Inicia una captura temporal de los mensajes MQTT que circulan bajo el prefijo de eBUSd durante un intervalo de tiempo configurable, registrando tópicos, cargas útiles y marcas temporales.",
+      "fields": {
+        "duration": {
+          "name": "Duración (segundos)",
+          "description": "Tiempo durante el cual se grabará el tráfico MQTT (entre 5 y 120 segundos, por defecto 30)."
+        },
+        "circuit": {
+          "name": "Filtro de circuito / tópico (Opcional)",
+          "description": "Filtra los mensajes grabados por una subcadena en el tópico (ej. '08', '15', 'hmu'). Si se omite, se graba todo el tráfico bajo el prefijo MQTT."
+        },
+        "anonymize": {
+          "name": "Anonimizar números de serie (Recomendado)",
+          "description": "Enmascara automáticamente los números de serie largos de fabricación (28 caracteres) y datos identificativos de hardware recogidos en los mensajes MQTT."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "send_hex_command": {
+      "name": "Enviar comando hexadecimal directo (Diagnóstico TCP)",
+      "description": "Envía un comando hexadecimal en crudo al demonio eBUSd a través de su interfaz TCP (puerto 8888) y devuelve los bytes de respuesta. Requiere que eBUSd esté iniciado con el argumento '--enablehex' y que la opción 'enable_send_hex' esté habilitada en las opciones de la integración. No requiere modificar ningún archivo CSV.",
+      "fields": {
+        "command": {
+          "name": "Comando hexadecimal",
+          "description": "Cadena hexadecimal de bytes a enviar (los espacios son ignorados)."
+        },
+        "host": {
+          "name": "Host / Dirección IP (Opcional)",
+          "description": "Dirección IP o nombre de host donde se ejecuta el demonio eBUSd (por defecto 127.0.0.1 o b4d7ad18-ebusd)."
+        },
+        "port": {
+          "name": "Puerto TCP (Opcional)",
+          "description": "Puerto TCP del demonio eBUSd (por defecto 8888)."
+        },
+        "timeout": {
+          "name": "Tiempo de espera (segundos)",
+          "description": "Tiempo máximo para conectar y esperar la respuesta del demonio (por defecto 5.0 segundos)."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "read_parameter": {
+      "name": "Leer parámetro por MQTT",
+      "description": "Lee un registro simbólico de eBUSd a través de MQTT (publicando en '[prefijo]/[circuito]/[nombre]/get' y esperando la respuesta en '[prefijo]/[circuito]/[nombre]'). Permite devolver el valor almacenado en caché o forzar una lectura activa del bus físico.",
+      "fields": {
+        "circuit": {
+          "name": "Circuito",
+          "description": "Identificador o nombre del circuito eBUS (ej. 'hmu', '08', 'bass3', 'ctlv2')."
+        },
+        "name": {
+          "name": "Nombre del parámetro / mensaje",
+          "description": "Nombre simbólico del registro eBUSd tal como está definido en los archivos CSV (ej. 'CompressorSilentOperationLevel', 'Status01', 'Z1OpMode')."
+        },
+        "force": {
+          "name": "Forzar lectura física (Opcional)",
+          "description": "Si es verdadero, fuerza una consulta activa al bus físico en lugar de devolver el valor en caché si existe."
+        },
+        "timeout": {
+          "name": "Tiempo de espera (segundos)",
+          "description": "Tiempo máximo para esperar la respuesta de eBUSd vía MQTT (por defecto 5.0 segundos)."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "write_parameter": {
+      "name": "Escribir parámetro por MQTT",
+      "description": "Escribe un valor en un registro simbólico de eBUSd a través de MQTT (publicando en '[prefijo]/[circuito]/[nombre]/set'). Aplica una actualización optimista en el estado de Home Assistant y aprovecha el enrutamiento inteligente de circuitos.",
+      "fields": {
+        "circuit": {
+          "name": "Circuito",
+          "description": "Identificador o nombre del circuito eBUS (ej. 'hmu', '08', 'bass3', 'ctlv2')."
+        },
+        "name": {
+          "name": "Nombre del parámetro / mensaje",
+          "description": "Nombre simbólico del registro eBUSd tal como está definido en los archivos CSV (ej. 'CompressorSilentOperationLevel', 'Z1OpMode')."
+        },
+        "value": {
+          "name": "Valor a escribir",
+          "description": "Valor o cadena de texto que se enviará en el payload de escritura a eBUSd."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "read_time_program": {
+      "name": "Leer programación horaria semanal",
+      "description": "Lee la programación semanal completa de 7 días de un programa horario del regulador (Z1Timer, Z2Timer, Z3Timer, HwcTimer, CoolingTimer, Z2CoolingTimer, Z3CoolingTimer, CirculationTimer o SilentTimer), completando desde el bus eBUS cualquier franja que falte y devolviendo JSON estructurado compatible con tarjetas de horarios.",
+      "fields": {
+        "program": {
+          "name": "Programa horario",
+          "description": "Prefijo del programa horario del regulador: 'Z1Timer', 'Z2Timer', 'Z3Timer', 'HwcTimer', 'CoolingTimer', 'Z2CoolingTimer', 'Z3CoolingTimer', 'CirculationTimer' o 'SilentTimer'."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    },
+    "write_time_program": {
+      "name": "Escribir programación horaria semanal",
+      "description": "Reemplaza todas las franjas diarias (de 0 a 3 franjas en formato HH:MM) para uno o varios días de un programa horario y relee desde el bus eBUS para verificar lo que almacenó realmente el regulador.",
+      "fields": {
+        "program": {
+          "name": "Programa horario",
+          "description": "Prefijo del programa horario del regulador: 'Z1Timer', 'Z2Timer', 'Z3Timer', 'HwcTimer', 'CoolingTimer', 'Z2CoolingTimer', 'Z3CoolingTimer', 'CirculationTimer' o 'SilentTimer'."
+        },
+        "days": {
+          "name": "Días de la semana",
+          "description": "Lista de días de la semana en inglés y minúsculas a actualizar (ej. monday, tuesday)."
+        },
+        "slots": {
+          "name": "Franjas horarias",
+          "description": "Lista de 0 a 3 franjas (start, end y temperature opcional) en formato HH:MM. Envía una lista vacía para limpiar el día."
+        },
+        "entry_id": {
+          "name": "ID de entrada de configuración (Opcional)",
+          "description": "ID opcional de la entrada de configuración si hay varias instancias configuradas."
+        }
+      }
+    }
+  },
+  "selector": {
+    "heating_circuits": {
+      "options": {
+        "1": "1 circuito de calefacción (Zona 1)",
+        "2": "2 circuitos de calefacción (Zonas 1 y 2)",
+        "3": "3 circuitos de calefacción (Zonas 1, 2 y 3)"
+      }
+    },
+    "mixer_module": {
+      "options": {
+        "none": "Ninguno",
+        "vr_70": "VR 70 / FM3 / RED-3 (hasta 2 circuitos, 52.vr_70)",
+        "vr_71": "VR 71 / FM5 / RED-5 (hasta 3 circuitos, 26.vr_71)"
+      }
+    }
+  }
+}
