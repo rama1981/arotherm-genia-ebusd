@@ -1472,6 +1472,9 @@
       "hc2_mixer_movement": {
         "name": "Heating Circuit 2 Mixer Movement"
       },
+      "outdoor_unit_water_pressure": {
+        "name": "Outdoor Unit Water Pressure"
+      },      
       "z2_quick_veto_remaining_time": {
         "name": "Quick Veto Remaining Time (Zone 2)"
       },
